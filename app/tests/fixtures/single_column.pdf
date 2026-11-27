@@ -1,0 +1,142 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/jane-example)
+>> /Border [ 0 0 0 ] /Rect [ 54 690 94 702 ] /Subtype /Link /Type /Annot
+>>
+endobj
+5 0 obj
+<<
+/Annots [ 4 0 R ] /Contents 9 0 R /MediaBox [ 0 0 612 792 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author (anonymous) /CreationDate (D:20261127185210+05'00') /Creator (anonymous) /Keywords () /ModDate (D:20261127185210+05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (Synthetic test resume) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 1 /Kids [ 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Length 2587
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 20 Tf 24 TL ET
+BT 1 0 0 1 54 732 Tm (Jane Q. Example) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 706 Tm (jane.example@example.com | +1 555-010-0199 | linkedin.com/in/jane-example-0000) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 692 Tm (GitHub) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 672 Tm (SUMMARY) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 654 Tm (Backend engineer who builds reliable data services for fictional companies.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 634 Tm (EXPERIENCE) Tj T* ET
+BT /F2 10.5 Tf 12.6 TL ET
+BT 1 0 0 1 54 616 Tm (Software Engineer | Example Widgets Inc.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 473.51 615.5 Tm (Jan 2021 - Present) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 601.5 Tm (\177 Built an event pipeline that processed synthetic orders for the demo team) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 587.5 Tm (   and cut end-to-end latency by forty percent.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 573.5 Tm (\177 Reduced cloud spend through right-sizing of test clusters.) Tj T* ET
+BT /F2 10.5 Tf 12.6 TL ET
+BT 1 0 0 1 54 559.5 Tm (Data Analyst Intern, Sample Analytics Ltd) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 462.94 559 Tm (Jun 2019 \226 Dec 2020) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 545 Tm (\177 Automated weekly reporting for placeholder clients.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 525 Tm (EDUCATION) Tj T* ET
+BT /F2 10.5 Tf 12.6 TL ET
+BT 1 0 0 1 54 507 Tm (B.Tech in Computer Science) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 492.5 Tm (Example Institute of Technology) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 504.63 492.5 Tm (2015 - 2019) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 478.5 Tm (CGPA: 8.7/10) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 458.5 Tm (SKILLS) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 440.5 Tm (Languages: Python, Go, SQL) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 426.5 Tm (Tools: Docker | Git | PostgreSQL \(with PostGIS, TimescaleDB\)) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 406.5 Tm (PROJECTS) Tj T* ET
+BT /F2 10.5 Tf 12.6 TL ET
+BT 1 0 0 1 54 388.5 Tm (Resume Toolkit) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 535.76 388 Tm (2022) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 374 Tm (\177 Wrote a rule-based parser for synthetic documents.) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 354 Tm (CERTIFICATIONS) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 336 Tm (Example Cloud Practitioner \(fictional\)) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 303.498 20 Tm (1) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000482 00000 n 
+0000000693 00000 n 
+0000000761 00000 n 
+0000001035 00000 n 
+0000001094 00000 n 
+trailer
+<<
+/ID 
+[<1d208a862f00232bfb43afdd5f93fe1d><1d208a862f00232bfb43afdd5f93fe1d>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 10
+>>
+startxref
+3732
+%%EOF
