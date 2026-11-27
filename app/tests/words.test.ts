@@ -3,8 +3,10 @@ import { buildLine } from "../src/core/layout";
 import type { Line } from "../src/core/models";
 import { missingSpacesSuspected } from "../src/core/parse";
 import {
+  bulletFontText,
   type Fragment,
   isBoldFontName,
+  isBulletFontName,
   isIconFontName,
   isItalicFontName,
   splitItem,
@@ -167,16 +169,24 @@ describe("font name classification", () => {
   });
 
   it("matches icon font names", () => {
-    for (const n of [
-      "FontAwesome",
-      "FontAwesome6Free-Solid",
-      "MaterialIcons-Regular",
-      "ZapfDingbats",
-      "Symbol",
-    ]) {
+    for (const n of ["FontAwesome", "FontAwesome6Free-Solid", "MaterialIcons-Regular"]) {
       expect(isIconFontName(n), n).toBe(true);
     }
     expect(isIconFontName("Helvetica")).toBe(false);
+  });
+
+  it("treats Word bullet fonts as bullet fonts, not icon fonts", () => {
+    for (const n of ["Symbol", "SymbolMT", "Wingdings-Regular", "ZapfDingbats", "Dingbats"]) {
+      expect(isIconFontName(n), n).toBe(false);
+      expect(isBulletFontName(n), n).toBe(true);
+    }
+    expect(isBulletFontName("Helvetica")).toBe(false);
+  });
+
+  it("turns single glyphs of a bullet font into bullets and keeps longer runs", () => {
+    expect(bulletFontText("n")).toBe("•");
+    expect(bulletFontText(" \uf0b7 ")).toBe(" • ");
+    expect(bulletFontText("αβγ")).toBe("αβγ");
   });
 });
 

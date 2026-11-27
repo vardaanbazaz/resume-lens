@@ -5,6 +5,7 @@
 
 import { MAX_BYTES, MAX_PAGES, ParseError } from "./errors";
 import { type ExtractedPage, extractDocument, hasPdfMagic } from "./extract";
+import { extractResume, type FieldsResult } from "./fields/index";
 import {
   type Line,
   PARSER_VERSION,
@@ -30,6 +31,11 @@ const WARNING_MESSAGES: Record<WarningCode, string> = {
     "Glyphs from an icon font were found; they are excluded from the text but an ATS may read them as stray characters.",
   missing_spaces_suspected:
     "Many very long words were found; spaces between words may be missing from the PDF.",
+  no_name: "No name was found at the top of the first page.",
+  no_contact: "No email address, phone number or profile link was found in the header.",
+  no_experience_section: "No experience section was found.",
+  experience_header_ambiguous:
+    "For at least one experience entry, the job title and the organisation could not be told apart.",
 };
 
 function warning(code: WarningCode): ParseWarning {
@@ -54,7 +60,11 @@ export function missingSpacesSuspected(lines: Line[]): boolean {
   return candidates >= MIN_TOKENS_FOR_SPACING_CHECK && long / candidates >= LONG_TOKEN_SHARE;
 }
 
-export function buildWarnings(pages: ExtractedPage[], sections: Section[]): ParseWarning[] {
+export function buildWarnings(
+  pages: ExtractedPage[],
+  sections: Section[],
+  fieldWarnings: WarningCode[] = [],
+): ParseWarning[] {
   const out: ParseWarning[] = [];
   const wordCount = pages.reduce((n, p) => n + p.words.length, 0);
   if (wordCount === 0) return [warning("no_text")];
@@ -64,6 +74,9 @@ export function buildWarnings(pages: ExtractedPage[], sections: Section[]): Pars
   if (pages.some((p) => p.layout.iconFont.glyphCount > 0)) out.push(warning("icon_font_glyphs"));
   if (missingSpacesSuspected(pages.flatMap((p) => p.lines))) {
     out.push(warning("missing_spaces_suspected"));
+  }
+  for (const code of fieldWarnings) {
+    if (!out.some((w) => w.code === code)) out.push(warning(code));
   }
   return out;
 }
@@ -80,12 +93,21 @@ export async function parsePdf(bytes: Uint8Array, pdfjs: PdfjsLib): Promise<Pars
   const pages = await extractDocument(bytes, pdfjs, MAX_PAGES);
   const lines = pages.flatMap((p) => p.lines);
   const sections = splitSections(lines);
+  const links = pages.flatMap((p) => p.links);
+  const fields: FieldsResult = extractResume({
+    lines,
+    sections,
+    links,
+    firstPageHeight: pages[0]?.height ?? 0,
+  });
   return {
     version: PARSER_VERSION,
     pageCount: pages.length,
     lines,
     sections,
     layout: pages.map((p) => p.layout),
-    warnings: buildWarnings(pages, sections),
+    links,
+    resume: fields.resume,
+    warnings: buildWarnings(pages, sections, fields.warnings),
   };
 }

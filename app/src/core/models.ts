@@ -5,7 +5,7 @@
  * Coordinates are PDF points with the origin at the top-left of the page; `top` grows downward.
  */
 
-export const PARSER_VERSION = "0.2.0-2a";
+export const PARSER_VERSION = "0.3.0-2b";
 
 export interface Word {
   text: string;
@@ -60,6 +60,23 @@ export interface Line {
   isPageArtifact: boolean;
 }
 
+export interface Rect {
+  x0: number;
+  x1: number;
+  top: number;
+  bottom: number;
+}
+
+/** A link annotation (http(s) or mailto only), read in memory and never fetched. */
+export interface LinkAnnotation {
+  page: number;
+  url: string;
+  /** Top-left origin, like every other coordinate. */
+  rect: Rect;
+  /** Text of the (non-icon) words under the rect, in reading order; "" when none. */
+  label: string;
+}
+
 export interface IconFontUsage {
   /** Number of icon-font glyphs (characters) on the page. */
   glyphCount: number;
@@ -78,6 +95,8 @@ export interface PageLayout {
   gutterX: number | null;
   headerBandLineCount: number;
   footerBandLineCount: number;
+  /** Median top-to-top distance between rows of text; null with fewer than 3 rows. */
+  linePitch: number | null;
   imageCount: number;
   iconFont: IconFontUsage;
 }
@@ -115,12 +134,115 @@ export type WarningCode =
   | "no_text"
   | "no_headings"
   | "icon_font_glyphs"
-  | "missing_spaces_suspected";
+  | "missing_spaces_suspected"
+  | "no_name"
+  | "no_contact"
+  | "no_experience_section"
+  | "experience_header_ambiguous";
 
 /** Warnings carry fixed messages only, never resume content. */
 export interface ParseWarning {
   code: WarningCode;
   message: string;
+}
+
+// ---- Fields (Phase 2B) ----------------------------------------------------------------------
+// Every field is null or empty when it could not be found with confidence; nothing is guessed.
+
+/**
+ * A normalised date: "YYYY-MM", "YYYY" or "present". Ranges keep the text as written in
+ * `dateRaw`.
+ */
+export type DateValue = string;
+
+export type LinkKind = "linkedin" | "github" | "portfolio" | "other";
+
+export interface ContactLink {
+  kind: LinkKind;
+  url: string;
+  /** Visible text: the annotation's label, or the URL as written for text links. */
+  label: string;
+  source: "text" | "annotation";
+}
+
+export interface Contact {
+  email: string | null;
+  /** Digits only, with a leading "+" when the number was written with one. */
+  phone: string | null;
+  links: ContactLink[];
+}
+
+export interface SkillGroup {
+  label: string;
+  items: string[];
+}
+
+export interface Skills {
+  /** "Label: a, b, c" lines. */
+  groups: SkillGroup[];
+  /** Every skill once (case-insensitive), in order of appearance. */
+  all: string[];
+}
+
+export interface ExperienceEntry {
+  title: string | null;
+  organization: string | null;
+  location: string | null;
+  start: DateValue | null;
+  end: DateValue | null;
+  dateRaw: string | null;
+  bullets: string[];
+  /**
+   * True when title and organisation could not be told apart. Both are then null and the
+   * candidate strings stay in `header`.
+   */
+  ambiguous: boolean;
+  /** Title / organisation candidate strings from the entry's header lines, in order. */
+  header: string[];
+}
+
+export interface ProjectEntry {
+  title: string | null;
+  technologies: string[];
+  start: DateValue | null;
+  end: DateValue | null;
+  dateRaw: string | null;
+  bullets: string[];
+}
+
+export interface Score {
+  raw: string;
+  value: number;
+  /** 10, 4, 5 or 100 (percentages); null when the scale was not written. */
+  outOf: number | null;
+}
+
+export interface EducationEntry {
+  institution: string | null;
+  degree: string | null;
+  field: string | null;
+  start: DateValue | null;
+  end: DateValue | null;
+  score: Score | null;
+  /** Coursework lines, "Completed July 2026" style notes and other leftover text. */
+  notes: string[];
+}
+
+export interface ListEntry {
+  text: string;
+  date: DateValue | null;
+}
+
+export interface ResumeFields {
+  name: string | null;
+  contact: Contact;
+  summary: string | null;
+  skills: Skills;
+  experience: ExperienceEntry[];
+  projects: ProjectEntry[];
+  education: EducationEntry[];
+  publications: ListEntry[];
+  certifications: ListEntry[];
 }
 
 export interface ParsedDocument {
@@ -130,5 +252,8 @@ export interface ParsedDocument {
   lines: Line[];
   sections: Section[];
   layout: PageLayout[];
+  /** Link annotations of every page (http(s) and mailto only). */
+  links: LinkAnnotation[];
+  resume: ResumeFields;
   warnings: ParseWarning[];
 }

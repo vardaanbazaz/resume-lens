@@ -16,9 +16,18 @@ export interface Box {
 /** Gutter search is limited to the middle of the page. */
 export const GUTTER_SEARCH_MIN = 0.25;
 export const GUTTER_SEARCH_MAX = 0.75;
-/** Fraction of page height treated as the header / footer band (positional proxy only). */
-export const HEADER_BAND_FRACTION = 0.06;
-export const FOOTER_BAND_FRACTION = 0.06;
+/**
+ * Header / footer bands. A line is in a band only when (a) it sits in the outer BAND_FRACTION of
+ * the page AND is separated from the body by blank space wider than BAND_GAP_FACTOR x the median
+ * line pitch, or (b) on multi-page documents, its digit-normalised text repeats at the same
+ * vertical position (within BAND_REPEAT_TOLERANCE pt) on at least BAND_REPEAT_MIN_PAGES pages.
+ */
+export const BAND_FRACTION = 0.08;
+export const BAND_GAP_FACTOR = 2.5;
+export const BAND_REPEAT_TOLERANCE = 3;
+export const BAND_REPEAT_MIN_PAGES = 2;
+/** Line tops closer than this belong to one row when measuring line pitch. */
+const ROW_MERGE_TOLERANCE = 1;
 /**
  * A gap wider than max(SEGMENT_MIN_GAP, SEGMENT_GAP_FACTOR x size) starts a new segment
  * (tab stops, right-aligned dates or locations).
@@ -285,19 +294,129 @@ export interface PageLines {
   gutterX: number | null;
 }
 
-/** Reading-ordered lines for one page, with header/footer band flags. */
-export function orderPage(words: Word[], width: number, height: number, page: number): PageLines {
+/** Reading-ordered lines for one page. Band flags are set later by markBands. */
+export function orderPage(words: Word[], width: number, page: number): PageLines {
   const gutter = findGutter(words, width);
   const lines =
     gutter === null ? linesFromWords(words, page, 0) : orderWithGutter(words, gutter, width, page);
-  const headerBottom = height * HEADER_BAND_FRACTION;
-  const footerTop = height * (1 - FOOTER_BAND_FRACTION);
-  for (const ln of lines) {
-    ln.inHeaderBand = ln.bottom <= headerBottom;
-    ln.inFooterBand = ln.top >= footerTop;
-    if ((ln.inHeaderBand || ln.inFooterBand) && PAGE_NUMBER_RE.test(ln.text.trim())) {
-      ln.isPageArtifact = true;
+  return { lines, gutterX: gutter === null ? null : round2(gutter) };
+}
+
+interface Row {
+  top: number;
+  bottom: number;
+  lines: Line[];
+}
+
+/** Lines grouped by top (two-column lines on one baseline share a row), top to bottom. */
+function rowsByTop(lines: Line[]): Row[] {
+  const sorted = [...lines].sort((a, b) => a.top - b.top);
+  const rows: Row[] = [];
+  for (const ln of sorted) {
+    const last = rows[rows.length - 1];
+    if (last && ln.top - last.top <= ROW_MERGE_TOLERANCE) {
+      last.lines.push(ln);
+      last.bottom = Math.max(last.bottom, ln.bottom);
+    } else {
+      rows.push({ top: ln.top, bottom: ln.bottom, lines: [ln] });
     }
   }
-  return { lines, gutterX: gutter === null ? null : round2(gutter) };
+  return rows;
+}
+
+/** Median top-to-top distance between consecutive rows, or null with fewer than 3 rows. */
+export function linePitch(lines: Line[]): number | null {
+  const rows = rowsByTop(lines.filter((l) => l.text.trim() !== ""));
+  if (rows.length < 3) return null;
+  const diffs: number[] = [];
+  for (let i = 1; i < rows.length; i++) {
+    diffs.push((rows[i] as Row).top - (rows[i - 1] as Row).top);
+  }
+  return round2(median(diffs));
+}
+
+/** Rows [0..k] of `rows` that form an isolated band inside `inBand`, or []. */
+function isolatedEdge(rows: Row[], inBand: (r: Row) => boolean, minGap: number): Row[] {
+  let best = -1;
+  for (let k = 0; k < rows.length - 1; k++) {
+    const r = rows[k] as Row;
+    if (!inBand(r)) break;
+    const next = rows[k + 1] as Row;
+    if (next.top - r.bottom > minGap) best = k;
+  }
+  return rows.slice(0, best + 1);
+}
+
+export interface BandPage {
+  page: number;
+  height: number;
+  lines: Line[];
+}
+
+function repeatKey(text: string): string {
+  return text.trim().toLowerCase().replace(/\d+/g, "#").replace(/\s+/g, " ");
+}
+
+/**
+ * Set inHeaderBand / inFooterBand / isPageArtifact on every line of the document. Bare page
+ * numbers ("3", "Page 2 of 4") inside a band are page artifacts.
+ */
+export function markBands(pages: BandPage[]): void {
+  for (const p of pages) {
+    for (const ln of p.lines) {
+      ln.inHeaderBand = false;
+      ln.inFooterBand = false;
+      ln.isPageArtifact = false;
+    }
+    const content = p.lines.filter((l) => l.text.trim() !== "");
+    const pitch = linePitch(content);
+    if (pitch === null || pitch <= 0) continue;
+    const minGap = BAND_GAP_FACTOR * pitch;
+    const rows = rowsByTop(content);
+    const headerLimit = p.height * BAND_FRACTION;
+    const footerLimit = p.height * (1 - BAND_FRACTION);
+    for (const r of isolatedEdge(rows, (x) => x.bottom <= headerLimit, minGap)) {
+      for (const ln of r.lines) ln.inHeaderBand = true;
+    }
+    // Bottom edge: walk upwards, so mirror the rows (bottom/top swapped).
+    const mirrored: Row[] = [...rows]
+      .reverse()
+      .map((r) => ({ top: p.height - r.bottom, bottom: p.height - r.top, lines: r.lines }));
+    for (const r of isolatedEdge(mirrored, (x) => p.height - x.bottom >= footerLimit, minGap)) {
+      for (const ln of r.lines) ln.inFooterBand = true;
+    }
+  }
+
+  if (pages.length >= BAND_REPEAT_MIN_PAGES) {
+    const seen = new Map<string, Array<{ page: number; top: number }>>();
+    for (const p of pages) {
+      for (const ln of p.lines) {
+        const key = repeatKey(ln.text);
+        if (key === "") continue;
+        const list = seen.get(key) ?? [];
+        list.push({ page: p.page, top: ln.top });
+        seen.set(key, list);
+      }
+    }
+    for (const p of pages) {
+      for (const ln of p.lines) {
+        const list = seen.get(repeatKey(ln.text));
+        if (!list) continue;
+        const pagesHere = new Set(
+          list.filter((o) => Math.abs(o.top - ln.top) <= BAND_REPEAT_TOLERANCE).map((o) => o.page),
+        );
+        if (pagesHere.size < BAND_REPEAT_MIN_PAGES) continue;
+        if (ln.top < p.height / 2) ln.inHeaderBand = true;
+        else ln.inFooterBand = true;
+      }
+    }
+  }
+
+  for (const p of pages) {
+    for (const ln of p.lines) {
+      if ((ln.inHeaderBand || ln.inFooterBand) && PAGE_NUMBER_RE.test(ln.text.trim())) {
+        ln.isPageArtifact = true;
+      }
+    }
+  }
 }

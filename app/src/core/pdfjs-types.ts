@@ -37,6 +37,8 @@ export interface PdfPage {
   rotate: number;
   getTextContent(params?: { includeMarkedContent?: boolean }): Promise<PdfTextContent>;
   getOperatorList(): Promise<PdfOperatorList>;
+  /** Annotation data parsed from the page dictionary (in memory; nothing is fetched). */
+  getAnnotations(params?: { intent?: string }): Promise<unknown[]>;
   commonObjs: PdfObjs;
   cleanup(): boolean;
 }

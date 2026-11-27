@@ -7,13 +7,15 @@
  */
 
 import { ParseError } from "./errors";
-import { clusterRows, orderPage } from "./layout";
-import type { Line, PageLayout, Word } from "./models";
+import { clusterRows, linePitch, markBands, orderPage } from "./layout";
+import type { Line, LinkAnnotation, PageLayout, Word } from "./models";
 import type { PdfDocument, PdfjsLib, PdfLoadingTask, PdfPage, PdfTextItem } from "./pdfjs-types";
 import {
+  bulletFontText,
   cleanText,
   type Fragment,
   isBoldFontName,
+  isBulletFontName,
   isIconFontName,
   isItalicFontName,
   round2,
@@ -41,6 +43,7 @@ export interface FontInfo {
   bold: boolean;
   italic: boolean;
   iconFont: boolean;
+  bulletFont: boolean;
 }
 
 export interface ExtractedPage {
@@ -49,6 +52,7 @@ export interface ExtractedPage {
   height: number;
   words: Word[];
   lines: Line[];
+  links: LinkAnnotation[];
   layout: PageLayout;
 }
 
@@ -69,7 +73,64 @@ function fontInfo(page: PdfPage, id: string): FontInfo {
     bold: isBoldFontName(name) || raw?.bold === true || raw?.black === true,
     italic: isItalicFontName(name) || raw?.italic === true,
     iconFont: isIconFontName(name),
+    bulletFont: isBulletFontName(name),
   };
+}
+
+const ACCEPTED_LINK_RE = /^(https?:\/\/|mailto:)/i;
+
+/** Text of the non-icon words whose centre lies inside the rect, in reading order. */
+function labelUnder(lines: Line[], rect: LinkAnnotation["rect"]): string {
+  const tol = 1;
+  const parts: string[] = [];
+  for (const ln of lines) {
+    for (const w of ln.words) {
+      if (w.iconFont) continue;
+      const cx = (w.x0 + w.x1) / 2;
+      const cy = (w.top + w.bottom) / 2;
+      if (
+        cx >= rect.x0 - tol &&
+        cx <= rect.x1 + tol &&
+        cy >= rect.top - tol &&
+        cy <= rect.bottom + tol
+      ) {
+        parts.push(w.text);
+      }
+    }
+  }
+  return parts.join(" ");
+}
+
+/**
+ * Link annotations of a page. Only http(s) and mailto targets are kept. pdf.js parses these
+ * from the page dictionary in memory; the URLs are recorded, never opened.
+ */
+export function linkAnnotations(
+  annotations: unknown[],
+  view: [number, number, number, number],
+  lines: Line[],
+  page: number,
+): LinkAnnotation[] {
+  const [vx0, , , vy1] = view;
+  const out: LinkAnnotation[] = [];
+  for (const a of annotations) {
+    if (typeof a !== "object" || a === null) continue;
+    const rec = a as Record<string, unknown>;
+    if (rec.subtype !== "Link") continue;
+    const url = typeof rec.url === "string" ? rec.url : "";
+    if (!ACCEPTED_LINK_RE.test(url)) continue;
+    const r = Array.isArray(rec.rect) ? rec.rect : [];
+    if (r.length !== 4 || !r.every((v) => typeof v === "number" && Number.isFinite(v))) continue;
+    const [ax0, ay0, ax1, ay1] = r as [number, number, number, number];
+    const rect = {
+      x0: round2(Math.min(ax0, ax1) - vx0),
+      x1: round2(Math.max(ax0, ax1) - vx0),
+      top: round2(vy1 - Math.max(ay0, ay1)),
+      bottom: round2(vy1 - Math.min(ay0, ay1)),
+    };
+    out.push({ page, url, rect, label: labelUnder(lines, rect) });
+  }
+  return out;
 }
 
 function imageCount(fnArray: number[], ops: Record<string, number>): number {
@@ -121,8 +182,9 @@ export async function extractPage(
       bold: info.bold,
       italic: info.italic,
       iconFont: info.iconFont,
+      bulletFont: info.bulletFont,
     };
-    const text = cleanText(item.str, info.iconFont);
+    const text = info.bulletFont ? bulletFontText(item.str) : cleanText(item.str, info.iconFont);
     fragments.push(...splitItem(base, text, e - vx0, item.width, nextSeq, pendingSpace));
     pendingSpace = false;
   }
@@ -136,7 +198,14 @@ export async function extractPage(
     w.bottom = round2(w.bottom);
   }
 
-  const { lines, gutterX } = orderPage(words, width, height, number);
+  const { lines, gutterX } = orderPage(words, width, number);
+  let annotations: unknown[] = [];
+  try {
+    annotations = await page.getAnnotations({ intent: "display" });
+  } catch {
+    annotations = []; // a broken annotation dictionary must not fail the parse
+  }
+  const links = linkAnnotations(annotations, [vx0, vy0, vx1, vy1], lines, number);
 
   let iconGlyphs = 0;
   const iconFonts = new Set<string>();
@@ -155,13 +224,23 @@ export async function extractPage(
     lineCount: lines.length,
     columnCount: gutterX === null ? 1 : 2,
     gutterX,
-    headerBandLineCount: lines.filter((l) => l.inHeaderBand).length,
-    footerBandLineCount: lines.filter((l) => l.inFooterBand).length,
+    headerBandLineCount: 0, // set by finishLayout after the document-level band pass
+    footerBandLineCount: 0,
+    linePitch: linePitch(lines),
     imageCount: imageCount(opList.fnArray, ops),
     iconFont: { glyphCount: iconGlyphs, fontNames: [...iconFonts].sort() },
   };
   page.cleanup();
-  return { number, width, height, words, lines, layout };
+  return { number, width, height, words, lines, links, layout };
+}
+
+/** Document-level pass: header/footer bands (needs every page), then the band counts. */
+export function finishLayout(pages: ExtractedPage[]): void {
+  markBands(pages.map((p) => ({ page: p.number, height: p.height, lines: p.lines })));
+  for (const p of pages) {
+    p.layout.headerBandLineCount = p.lines.filter((l) => l.inHeaderBand).length;
+    p.layout.footerBandLineCount = p.lines.filter((l) => l.inFooterBand).length;
+  }
 }
 
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d]; // "%PDF-"
@@ -227,6 +306,7 @@ export async function extractDocument(
         throw new ParseError("invalid_pdf");
       }
     }
+    finishLayout(pages);
     return pages;
   } finally {
     await task.destroy().catch(() => undefined);

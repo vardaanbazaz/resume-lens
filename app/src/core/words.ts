@@ -27,7 +27,12 @@ export const WORD_GAP_FACTOR = 0.25;
 export const SPACED_GAP_FACTOR = 0.1;
 
 /** Fonts whose glyphs are icons, not text. */
-export const ICON_FONT_RE = /awesome|icon|symbol|dingbat|material|glyph/i;
+export const ICON_FONT_RE = /awesome|icon|material|glyph/i;
+/**
+ * Fonts that Word and other editors use for list bullets (Symbol, Wingdings, ZapfDingbats).
+ * Their single glyphs are bullets, so they become "•" in text instead of counting as icons.
+ */
+export const BULLET_FONT_RE = /symbol|dingbat|wingding|zapf/i;
 const BOLD_RE = /bold|black|heavy|semibold|demibold|extrabold|[-,]bd$|cmbx|cmb\d/i;
 const ITALIC_RE = /italic|oblique|[-,]it$|boldit|cmti|cmsl|slanted/i;
 const SUBSET_PREFIX_RE = /^[A-Z]{6}\+/;
@@ -48,6 +53,15 @@ export function isIconFontName(fontName: string): boolean {
   return ICON_FONT_RE.test(fontName);
 }
 
+export function isBulletFontName(fontName: string): boolean {
+  return !isIconFontName(fontName) && BULLET_FONT_RE.test(fontName);
+}
+
+/** In a bullet font, every single-glyph token is a bullet; longer runs (e.g. Greek) stay. */
+export function bulletFontText(text: string): string {
+  return text.replace(/\S+/gu, (tok) => (Array.from(tok).length === 1 ? BULLET : tok));
+}
+
 /** A piece of text from a single pdf.js text item, positioned on the page (top-left origin). */
 export interface Fragment {
   text: string;
@@ -60,6 +74,8 @@ export interface Fragment {
   bold: boolean;
   italic: boolean;
   iconFont: boolean;
+  /** From a bullet font (Symbol, Wingdings, ZapfDingbats); always a word of its own. */
+  bulletFont?: boolean;
   /** Position in content-stream order. */
   seq: number;
   /** Whitespace separated this fragment from the previous one inside the same text item. */
@@ -156,6 +172,7 @@ export function round2(n: number): number {
 
 function isBreak(a: Fragment, b: Fragment): boolean {
   if (a.iconFont !== b.iconFont) return true; // icons often sit ~1pt from their label
+  if ((a.bulletFont ?? false) !== (b.bulletFont ?? false)) return true;
   if (b.breakBefore && b.seq === a.seq + 1) return true;
   const gap = b.x0 - a.x1;
   const size = Math.max(a.size, b.size);
