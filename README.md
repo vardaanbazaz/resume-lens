@@ -3,58 +3,78 @@
 A resume parser plus an ATS-parseability checker with job-description matching, evaluated on a
 labelled resume set.
 
-**Status:** Phase 1 in progress (repo scaffold and backend PDF parser).
+**Status:** Phase 2A. The project is pivoting to a browser-only TypeScript app with no server
+(static hosting). Phase 2A contains the restructure, the app scaffold, and layout-aware PDF
+extraction with section splitting. Field extraction (contact, skills, education, experience,
+projects), ATS checks, matching and UI polish come in Phase 2B and later.
 
-## What Phase 1 contains
+## Layout
 
-- `backend/`: a Python 3.12 package (`resume_lens`, managed with [uv](https://docs.astral.sh/uv/)).
-  - A rule-based, deterministic PDF parser built on `pdfplumber`. It extracts words and lines with
-    bounding boxes and font information, works out reading order for one- and two-column layouts,
-    splits the resume into sections, and extracts fields (name, email, phone, links, skills,
-    education, experience, projects).
-  - A FastAPI service with `GET /health` and `POST /parse`.
+- `app/`: Vite + React + TypeScript app.
+  - `src/core/`: the parser. Pure TypeScript with no DOM access. It runs in the browser (inside a
+    Web Worker) and in Node (CLI, tests). It uses [pdf.js](https://github.com/mozilla/pdf.js)
+    (`pdfjs-dist`, Apache-2.0) to read words with positions and real font names. It decides word
+    breaks from horizontal gaps rather than space glyphs, works out reading order for one- and
+    two-column pages, splits each line into left and right segments, flags icon-font glyphs,
+    records per-page layout signals and splits the document into sections.
+  - `src/worker/parse.worker.ts`: a thin Web Worker wrapper around core.
+  - `src/ui/`: a bare development page (choose a PDF, see the JSON and the warnings).
+  - `scripts/parse.ts`: a Node CLI that prints the parse result as JSON.
+  - `tests/`: Vitest tests and synthetic PDF fixtures.
+- `reference/python/`: the Phase 1 Python parser and FastAPI service. **Frozen.** It is kept as a
+  behavioural reference for the port, and it is not developed further. See
+  [`reference/python/KNOWN_ISSUES.md`](reference/python/KNOWN_ISSUES.md) for the failures the
+  TypeScript port must beat.
+- `tools/make_fixtures.py`: writes the synthetic test PDFs into `app/tests/fixtures/`.
 - `eval/`: planned layout of the labelled evaluation set (no data yet).
 - `docs/`: placeholder.
 
-## Planned features (later phases)
-
-- ATS-parseability checks driven by the layout signals recorded in Phase 1 (columns, tables, text in
-  header and footer zones, scanned pages).
-- Job-description matching.
-- Evaluation of the parser against a labelled resume set.
-- A web frontend.
+See `flow.md` for the execution flow and `decisions.md` for the decision log.
 
 ## Privacy
 
-Resumes are processed in memory only. Uploads are never written to disk, and resume text and
-extracted fields are never logged. Logs contain only sizes, page counts and timings.
+Resumes never leave the device. The app has no server. Parsing happens in a Web Worker in the
+browser, and the app makes no network calls: no analytics, no external fonts or CDNs, and no
+storage of resume content. Several layers back this up:
 
-## Running the backend
+- A test (`app/tests/no-network.test.ts`) fails if app source code uses `fetch(`,
+  `XMLHttpRequest`, `sendBeacon`, `WebSocket` or `EventSource`.
+- The production build carries a Content-Security-Policy with `connect-src 'none'`.
+- pdf.js is configured never to fetch anything: no worker fetch, and no standard-font, CMap or
+  wasm URLs.
+
+Parser warnings carry fixed messages only, never resume text.
+
+## Running the app
+
+Requires Node 22.13 or newer.
 
 ```bash
-cd backend
+cd app
+npm install
+npm run dev                         # dev page at http://localhost:5173 (no CSP in dev mode)
+npm run typecheck                   # core (no DOM types) + app
+npm run lint                        # Biome
+npx vitest run --no-file-parallelism
+npm run build                       # static site in app/dist (CSP injected)
+npm run parse -- tests/fixtures/aligned.pdf   # JSON on stdout, writes nothing to disk
+```
+
+Limits: 10 MB, 5 pages, must start with `%PDF-`, no password-protected PDFs.
+
+To regenerate the fixtures (fake data only):
+
+```bash
+uv run --project reference/python python tools/make_fixtures.py
+```
+
+## Running the Python reference
+
+```bash
+cd reference/python
 uv sync
-uv run pytest -q                 # tests
-uv run ruff check                # lint
-uv run uvicorn resume_lens.api.app:app --host 127.0.0.1 --port 8000 --no-access-log   # dev server
+uv run pytest -q
 ```
-
-The same commands are available as `make test`, `make lint` and `make dev` inside `backend/`.
-
-Configuration (environment variables):
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `RESUME_LENS_CORS_ORIGINS` | unset: any `localhost` / `127.0.0.1` port | Comma-separated list of allowed origins. `*` is rejected. |
-
-Example:
-
-```bash
-curl -s http://127.0.0.1:8000/health
-curl -s -F "file=@resume.pdf;type=application/pdf" http://127.0.0.1:8000/parse
-```
-
-Limits on `/parse`: 5 MB, 5 pages, must start with `%PDF-`, no encrypted PDFs.
 
 ## Inspiration
 

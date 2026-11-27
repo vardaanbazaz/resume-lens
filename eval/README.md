@@ -17,5 +17,5 @@ eval/
   results/          # metrics summaries (no resume content)
 ```
 
-Labels will follow the `ParsedResume` schema in `backend/src/resume_lens/parsing/models.py`.
+Labels will follow the parser output schema in `app/src/core/models.ts` (field-level output arrives in Phase 2B).
 Nothing here is implemented in Phase 1.
