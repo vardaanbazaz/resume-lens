@@ -1,0 +1,41 @@
+[project]
+name = "resume-lens"
+version = "0.1.0"
+description = "Resume parser and ATS-parseability checker (Phase 1: PDF parser + API)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.165.0",
+    "pdfplumber>=0.11.11",
+    "pydantic>=2.14.4",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.54.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "reportlab>=5.1.2",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["resume_lens"]
+known-local-folder = ["pdf_factory", "conftest"]

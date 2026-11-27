@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node (future frontend)
+node_modules/
+.next/
+.vite/
+npm-debug.log*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Data that must never be committed
+eval/data/raw/
+uploads/
+**/uploads/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
