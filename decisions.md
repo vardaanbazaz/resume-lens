@@ -2,6 +2,55 @@
 
 Newest first.
 
+### 2026-11-27 — Header/footer bands need isolation or repetition, not just position
+- **Decision:** The fixed top/bottom 6% rule is replaced by a document-level pass, `layout.ts:markBands`, which runs after every page is extracted. A line is in a band only if (a) it sits in the outer 8% of the page and is separated from the body by blank space wider than 2.5 × the page's median line pitch, or (b) on multi-page documents, its digit-normalised text repeats within 3 pt of the same height on at least 2 pages (header if in the top half of the page, footer if in the bottom half). Line pitch is the median top-to-top distance between rows, where tops within 1 pt are merged so that two-column lines on one baseline count once; pages with fewer than 3 rows get no rule (a) bands. The page-number artifact rule is unchanged (a bare page number inside a band). `PageLayout` gains `linePitch`, and the band counts are filled in after the pass.
+- **Why:** On a real single-page resume, the 6% rule flagged the name lines and the last two skills lines as header/footer, because the content ran close to the page edges.
+- **Alternatives considered:** A smaller fixed band (any fixed fraction fails on a dense page); dropping bands entirely (loses real running headers and page numbers).
+- **Tradeoff accepted:** A running header that sits close to the body on a single-page document is not detected. Rule (b) is only unit-tested, because no fixture within the 5-page limit repeats text.
+- **Source:** made-now
+
+### 2026-11-27 — Word bullet fonts are bullets, not icon fonts
+- **Decision:** `ICON_FONT_RE` is now `/awesome|icon|material|glyph/i`. Fonts matching `/symbol|dingbat|wingding|zapf/i` (and not the icon pattern) are bullet fonts. In a bullet font, every single-glyph token becomes "•" (`words.ts:bulletFontText`), and a bullet-font fragment always forms a word of its own. Bullet fonts never count towards `iconFont` usage or the `icon_font_glyphs` warning.
+- **Why:** Word and other editors draw list bullets in Symbol, Wingdings or ZapfDingbats. The old pattern turned those bullets into icon glyphs, removed them from the text and raised a false warning. pdf.js reports ZapfDingbats' filled circle as "n", so mapping by font is needed, not mapping by code point.
+- **Alternatives considered:** Keeping Symbol as an icon font and special-casing U+F0B7 (misses the Wingdings and ZapfDingbats mappings).
+- **Tradeoff accepted:** A single Greek letter set in Symbol (rare in resumes) becomes "•".
+- **Source:** made-now
+
+### 2026-11-27 — Link annotations read in memory; contact links come from the header only
+- **Decision:** `extract.ts:linkAnnotations` reads `page.getAnnotations()` for `Link` annotations and keeps only `http(s)://` and `mailto:` targets. For each one it records the URL, the rect converted to the top-left origin, and a label: the text of the non-icon words whose centre lies inside the rect. Every annotation is listed in `ParsedDocument.links`. Contact links are built only from annotations that overlap header-section lines and from URLs written in those lines. A text URL and an annotation with the same target are merged (keeping the annotation URL). A `mailto:` is an email fallback, not a link. Links are classified as `linkedin` or `github` by host, as `portfolio` by label ("Portfolio", "Website", ...) or by static-hosting suffix (`.github.io`, `.vercel.app`, ...), and as `other` for everything else.
+- **Why:** Many resumes show only "LinkedIn", "GitHub" or "Portfolio" as text, so annotations are the main source of links. Limiting contact links to the header stops a project's repository link from taking the GitHub slot. pdf.js parses annotations from the page dictionary, so no URL is ever opened.
+- **Alternatives considered:** Using every annotation in the document for contact (project repository links leak in); classifying any personal domain as a portfolio (that would be a guess).
+- **Tradeoff accepted:** A contact block placed outside the header (for example in a sidebar section) gives no phone or links. An email is still searched for in the whole document. An unlabelled personal domain is classified as `other`.
+- **Source:** made-now
+
+### 2026-11-27 — Field extraction: style and pairing first, keywords as tie-breaker, null over guesses
+- **Decision:** Fields live in `app/src/core/fields/` as pure functions and become `ParsedDocument.resume`. Role versus organisation in an experience header is decided by two votes: style (bold suggests the organisation, italic the role) and pairing (the part on the line with the dates is the role, the part on the line with the location is the organisation). Agreement, or a single vote, decides. When the votes disagree or neither exists, role and organisation keywords break the tie. With a two-line header, the first part of each line is compared, and extra parts (a " | Team" suffix) only go to `header`. A single part is split on a comma only when one side is a role and the other an organisation. When nothing decides, `title` and `organization` stay null, `ambiguous` is true, the strings are kept in `header`, and `experience_header_ambiguous` is raised. New warning codes, all with fixed messages, are `no_name`, `no_contact`, `no_experience_section` and `experience_header_ambiguous`.
+- **Why:** The main real layout (bold organisation + location, then italic role + dates) and its swapped variant (bold role + dates, then italic organisation + location) both have bold on line 1, so style alone is wrong for one of them. The pairing vote catches that disagreement, and keywords settle it. The Python reference trimmed closing parentheses and lost the role line; splitting now happens only outside brackets, and nothing is stripped from the ends except separators.
+- **Alternatives considered:** Keywords first, as in the Python reference (wrong when titles lack keywords); position only ("first line = organisation", wrong for the swapped layout).
+- **Tradeoff accepted:** Entries with no style or position contrast and no keywords stay ambiguous rather than guessed.
+- **Source:** made-now
+
+### 2026-11-27 — Entry boundaries from per-word bold, one companion line, wrapped bullets
+- **Decision:** An entry starts only at a header line: a non-bullet line whose leading bold word run is followed by a separator (`|`, `–`, `—`, `@`, `at`, `,`), fills a bold first segment, or fills the first segment next to a right-aligned segment. A segment is right-aligned when its x1 is within 12 pt of the section's right edge, which is taken from the last segments of non-bullet multi-segment lines, so one overflowing bullet cannot move it. A bold run that ends with ":" is a label, not a header. At most one companion line (italic, or carrying a right-aligned segment, or a date only) joins the header. A non-bullet, non-header line directly after a bullet is that bullet's continuation and is joined with a space, whatever its indentation. In experience, a non-bold line with a right-aligned date after bullets starts a new entry that inherits the previous organisation (a second role at the same organisation). Bullet markers `• ● ▪ ◦ · ‣ ○ ■ □ ➢ ► ▸ ✓ ✔` (with or without a space) and `* – — -` (followed by whitespace) are stripped.
+- **Why:** In the Python reference, "Title | tech" project headers (less than 60% bold overall) were absorbed as bullets, which collapsed three projects into one. A wrapped bullet that starts with a bold word must not start an entry, and a date alone must not split one.
+- **Alternatives considered:** Line-level bold (60% of characters) as the header test (that was the Python failure); indentation-based continuation (Word and LaTeX indent wrapped lines differently).
+- **Tradeoff accepted:** Unstyled resumes get one entry per section, headed by the section's first line. A plain line after a bullet that was meant as a new paragraph is joined to the bullet.
+- **Source:** made-now
+
+### 2026-11-27 — Education by vocabulary, skills by top-level splitting
+- **Decision:** In education, each line's parts are assigned by degree or institution vocabulary first, then by style (a bold unknown is an institution, an italic unknown is a degree). A new entry starts when a line brings an institution or degree that the current entry already has, or when a bold-led line arrives after the current entry already has an institution. Degree and field are split on " in ". Scores are parsed into `{ raw, value, outOf }` (CGPA/GPA with "/ scale", percentages with `outOf` 100). "Completed July 2026" style notes set `end` and are kept in `notes`, and coursework bullets go to `notes`. In skills, "Label: a, b" lines (label of at most 4 words) become groups. A wrapped label line, recognised when the previous line ends with a separator or the new line is indented, is joined before splitting. Items are split on `, ; | • ·` outside brackets, and proficiency words and table headers are dropped. The bullet-continuation rule also applies in education (a wrapped coursework bullet stays one note) and to unlabelled skill bullets (joined before splitting).
+- **Why:** The existing fixtures put the degree first with a non-bold institution, while the real layout puts the institution first, so neither style alone nor position alone works. Splitting outside brackets keeps "Dexie.js (IndexedDB)" and "PostgreSQL (with PostGIS, TimescaleDB)" whole.
+- **Alternatives considered:** Starting education entries only at bold lines (fails on degree-first layouts).
+- **Tradeoff accepted:** An institution name with no institution word and no bold styling is not recognised. Space-separated skill lists with no separators stay as one item.
+- **Source:** made-now
+
+### 2026-11-27 — CLI prints a summary by default; fixture generator takes names
+- **Decision:** `npm run parse -- <file.pdf>` prints `{ resume, warnings, sections: [{ kind, title, lineCount }], layout }`. `--full` prints the whole `ParsedDocument`. `tools/make_fixtures.py` accepts fixture names and writes only those files.
+- **Why:** The full output (words and lines) is too long to read in a terminal. reportlab embeds timestamps, so regenerating every fixture would change the bytes of committed files that did not need to change.
+- **Alternatives considered:** A separate `summarize` script (one more entry point).
+- **Tradeoff accepted:** None of note.
+- **Source:** made-now
+
 ### 2026-11-27 — Pivot to a browser-only TypeScript app; Python parser frozen as reference
 - **Decision:** The product becomes a static Vite + React + TypeScript app with no server. Parsing runs in a Web Worker in the browser. The Phase 1 Python package moves to `reference/python/` (plain `mv`), is frozen, and gains only `KNOWN_ISSUES.md`, which lists the failures seen on a real LaTeX-style resume as the baseline the port must beat.
 - **Why:** With no server, resume data cannot leave the device, which makes privacy structural instead of a policy. The app can also be hosted on Vercel or GitHub Pages at no running cost.
@@ -24,6 +73,7 @@ Newest first.
 - **Source:** made-now
 
 ### 2026-11-27 — Icon fonts flagged by name; text excludes them, rawText keeps them
+- **Superseded by:** Word bullet fonts are bullets, not icon fonts (Symbol and dingbat fonts are no longer icon fonts; the rest still holds)
 - **Decision:** Words from fonts whose names match `/awesome|icon|symbol|dingbat|material|glyph/i` get `iconFont: true`. `Line.text` and segments exclude them, and `Line.rawText` includes them. Each page records only the icon glyph count and the icon font names, never the glyphs. An `icon_font_glyphs` warning with a fixed message is raised.
 - **Why:** In the Python parser, icon glyphs leaked into contact text as `#` and `§`. Font names are the only reliable signal, because icon glyphs map to arbitrary code points.
 - **Alternatives considered:** Filtering by private-use code points (misses icon fonts mapped to ASCII, which is exactly the observed failure); dropping icon glyphs entirely (the ATS phase needs to know they exist).
@@ -87,6 +137,7 @@ Newest first.
 - **Source:** made-now
 
 ### 2026-11-27 — Layout signals recorded, ATS checks deferred
+- **Superseded by:** Header/footer bands need isolation or repetition, not just position (for the TypeScript parser's band rule; still accurate for `reference/python/`)
 - **Decision:** Phase 1 records per-page column count, table count, image count and line counts in the top/bottom 6% bands (`PageLayout`), but makes no ATS judgements.
 - **Why:** The task limits Phase 1 to the parser; later phases need these signals and they are cheap to collect during extraction.
 - **Alternatives considered:** Computing ATS warnings now (out of scope); recording nothing (would force a second extraction pass later).
@@ -94,6 +145,7 @@ Newest first.
 - **Source:** made-now
 
 ### 2026-11-27 — Experience title/organisation split by keyword, then position
+- **Superseded by:** Field extraction: style and pairing first, keywords as tie-breaker, null over guesses (for the TypeScript parser; still accurate for `reference/python/`)
 - **Decision:** Header parts of an entry are classified with title keywords (engineer, intern, ...) and organisation evidence (strong: legal suffixes like Inc/Ltd/Pvt; weak: sector words like software/labs). Remaining slots fall back to the "Title, Org" order.
 - **Why:** There is no layout-independent signal for which part is the title; keywords cover common cases, and sector words alone ("Software Engineer") must not mark an organisation.
 - **Alternatives considered:** Pure position (wrong for "Org | Title" resumes); NER model (no heavy ML in Phase 1).

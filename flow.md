@@ -7,9 +7,9 @@
 | Dev page | `app/index.html` -> `app/src/ui/main.tsx` -> `ui/App.tsx:App` | `npm run dev` / built static site (`npm run build`) |
 | Parse worker | `app/src/worker/parse.worker.ts` (`self.onmessage`) | created by `App` with `new Worker(new URL(...), { type: "module" })` |
 | Library | `app/src/core/parse.ts:parsePdf(bytes, pdfjs)` | bytes -> `ParsedDocument`; caller injects pdf.js |
-| CLI | `app/scripts/parse.ts:main` | `npm run parse -- <file.pdf>` (tsx, legacy pdf.js build, JSON on stdout) |
+| CLI | `app/scripts/parse.ts:main` | `npm run parse -- <file.pdf> [--full]` (tsx, legacy pdf.js build, JSON summary on stdout; `--full` for the whole result) |
 | Tests | `app/tests/*.test.ts` | `npx vitest run --no-file-parallelism` (fixtures in `app/tests/fixtures/`) |
-| Fixture generator | `tools/make_fixtures.py:main` | `uv run --project reference/python python tools/make_fixtures.py` |
+| Fixture generator | `tools/make_fixtures.py:main` | `uv run --project reference/python python tools/make_fixtures.py [name.pdf ...]` (only the named fixtures when names are given) |
 | Frozen reference | `reference/python/` | `uv run pytest -q` (see "Python reference" below) |
 
 No server, no background jobs.
@@ -24,7 +24,7 @@ No server, no background jobs.
 
 ## CLI
 
-`scripts/parse.ts:main` points `console.log` at stderr, then dynamically imports `pdfjs-dist/legacy/build/pdf.mjs` and `src/core/index`. It reads the file into memory with `readFile`, calls `parsePdf`, and writes the JSON to stdout. Errors go to stderr as `error: <code>: <fixed message>` with exit code 1. Nothing is written to disk.
+`scripts/parse.ts:main` points `console.log` at stderr, then parses its arguments (one file, optional `--full`; anything else prints the usage and exits with 2). It dynamically imports `pdfjs-dist/legacy/build/pdf.mjs` and `src/core/index`, reads the file into memory with `readFile`, and calls `parsePdf`. By default it writes a summary to stdout: `{ resume, warnings, sections: [{ kind, title, lineCount }], layout }`, with no words or lines. With `--full` it writes the whole `ParsedDocument`. Errors go to stderr as `error: <code>: <fixed message>` with exit code 1. Nothing is written to disk.
 
 ## Core pipeline
 
@@ -42,7 +42,13 @@ flowchart TD
     D --> I[layout.ts:orderPage]
     I --> J[layout.ts:findGutter]
     I --> K[layout.ts:buildLine -> segmentsOf]
+    D --> N[extract.ts:linkAnnotations]
+    C --> O[extract.ts:finishLayout -> layout.ts:markBands]
     A --> L[sections.ts:splitSections]
+    A --> P[fields/index.ts:extractResume]
+    P --> P1[name / contact / summary / skills]
+    P --> P2[experience / projects via fields/entries.ts:groupEntries]
+    P --> P3[education / publications / certifications]
     A --> M[parse.ts:buildWarnings]
 ```
 
@@ -55,16 +61,27 @@ flowchart TD
     - `extract.ts:extractPage(page, n, pdfjs.OPS)`, per page:
       - `page.getOperatorList()`: populates `page.commonObjs` with font objects. `extract.ts:imageCount` counts image paint ops.
       - `page.getTextContent()`
-      - per text item: `extract.ts:fontInfo` (from `commonObjs.get`, then `words.ts:stripSubsetPrefix`, `isBoldFontName`, `isItalicFontName`, `isIconFontName`), `words.ts:cleanText` (private-use code points become a bullet in non-icon fonts), `words.ts:splitItem` (whitespace splits, proportional x positions). A whitespace-only item sets `spaceBefore` on the next fragment, and rotated items are skipped.
-      - `layout.ts:clusterRows(fragments)` -> `words.ts:wordsFromRow` (`isBreak`: icon boundary, in-item whitespace, a pdf.js space marker with gap >= `SPACED_GAP_FACTOR` × size, or gap >= `WORD_GAP_FACTOR` × size; `isOverprint` handles fake bold) -> `toWord`
-      - `layout.ts:orderPage`
+      - per text item: `extract.ts:fontInfo` (from `commonObjs.get`, then `words.ts:stripSubsetPrefix`, `isBoldFontName`, `isItalicFontName`, `isIconFontName`, `isBulletFontName`). Bullet fonts (Symbol, Wingdings, ZapfDingbats) go through `words.ts:bulletFontText` (single glyphs become "•"); other fonts go through `words.ts:cleanText` (private-use code points become a bullet in non-icon fonts). Then `words.ts:splitItem` (whitespace splits, proportional x positions). A whitespace-only item sets `spaceBefore` on the next fragment, and rotated items are skipped.
+      - `layout.ts:clusterRows(fragments)` -> `words.ts:wordsFromRow` (`isBreak`: icon or bullet-font boundary, in-item whitespace, a pdf.js space marker with gap >= `SPACED_GAP_FACTOR` × size, or gap >= `WORD_GAP_FACTOR` × size; `isOverprint` handles fake bold) -> `toWord`
+      - `layout.ts:orderPage(words, width, page)`
         - `layout.ts:findGutter` -> `clusterRows`, `runs`
         - one column: `linesFromWords` -> `buildLine`; two columns: `orderWithGutter` (spanning rows act as barriers, then left before right) -> `buildLine`
         - `buildLine` -> `segmentsOf` (wide gaps, per-segment bold/italic)
-        - header/footer band flags, page-number artifacts
-      - per-page `PageLayout`, including `iconFont` (glyph count and font names only); then `page.cleanup()`
+      - `page.getAnnotations()` -> `extract.ts:linkAnnotations` (Link subtype, http(s)/mailto only, rect flipped to top-left, label from `labelUnder`). Read in memory; nothing is fetched.
+      - per-page `PageLayout`, including `linePitch` (`layout.ts:linePitch`) and `iconFont` (glyph count and font names only); then `page.cleanup()`
+    - `extract.ts:finishLayout(pages)` -> `layout.ts:markBands` (rule (a): outer 8% plus a gap above 2.5 × line pitch, via `rowsByTop` and `isolatedEdge`; rule (b): digit-normalised text repeated within 3 pt on 2 or more pages; then page-number artifacts), then the per-page band counts
   - `sections.ts:splitSections(lines)` -> `bodyTypography`, `headingKind` -> `headingText` (letter-spacing from geometry), `classifyHeading` -> `normalizeHeading` (compact lookup as fallback)
-  - `parse.ts:buildWarnings` -> `missingSpacesSuspected`. The codes are `no_text`, `no_headings`, `icon_font_glyphs` and `missing_spaces_suspected`, all with fixed messages.
+  - `fields/index.ts:extractResume({ lines, sections, links, firstPageHeight })` (section lines via `linesOf`)
+    - `fields/name.ts:extractName` (largest line in the top 25% of page 1 -> `looksLikeName`, which uses `sections.ts:classifyHeading`)
+    - `fields/contact.ts:extractContact(headerLines, allLines, links)` -> `findEmail`, `findPhone` (per line, digits plus a leading "+"), annotations overlapping header lines -> `classifyLink`, `findTextUrls`; `mailto:` is an email fallback
+    - `fields/lists.ts:extractSummary` -> `fields/text.ts:bulletItems(joinPlain)`
+    - `fields/skills.ts:extractSkills` -> `splitLabel`, `splitSkillItems` -> `fields/text.ts:splitTopLevel`
+    - `fields/experience.ts:extractExperience` -> `fields/entries.ts:geometryOf` (right edge from right-aligned segments), `groupEntries` (`isHeaderLine` -> `isBoldLed`, `rightSegment`; `isCompanionLine`, `isSubHeader`) -> `buildExperienceEntry` -> `readHeader` (strict comma split; `leftText`, `headerParts`, `partStyles`, `fields/dates.ts:parseDateRange` / `parseAnyDate`) -> `pickPair` (first part of each header line) -> `entries.ts:decide(style, pairing, keywordVote[Pair])`
+    - `fields/projects.ts:extractProjects` -> `groupEntries` (plus tech-label companion lines) -> `buildProjectEntry` -> `splitTitle` (per-word bold run, balanced brackets), `fields/skills.ts:splitSkillItems`
+    - `fields/education.ts:extractEducation` (bullets and their continuations become notes) -> `readLine` (`parseScore`, dates, `headerParts`, vocabulary, `partStyles`) -> `splitDegree`
+    - `fields/lists.ts:extractList` (publications, certifications) -> `bulletItems`, `dateOf`
+    - returns warning codes `no_name`, `no_contact`, `no_experience_section`, `experience_header_ambiguous`
+  - `parse.ts:buildWarnings(pages, sections, fieldWarnings)` -> `missingSpacesSuspected`. The codes are `no_text` (returned alone), `no_headings`, `icon_font_glyphs`, `missing_spaces_suspected` and the field codes, de-duplicated and all with fixed messages.
 
 ## Python reference (frozen)
 

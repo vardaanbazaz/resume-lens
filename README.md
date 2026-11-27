@@ -3,10 +3,12 @@
 A resume parser plus an ATS-parseability checker with job-description matching, evaluated on a
 labelled resume set.
 
-**Status:** Phase 2A. The project is pivoting to a browser-only TypeScript app with no server
-(static hosting). Phase 2A contains the restructure, the app scaffold, and layout-aware PDF
-extraction with section splitting. Field extraction (contact, skills, education, experience,
-projects), ATS checks, matching and UI polish come in Phase 2B and later.
+**Status:** Phase 2B. The project is a browser-only TypeScript app with no server (static
+hosting). Phase 2A added the restructure, the app scaffold, and layout-aware PDF extraction with
+section splitting. Phase 2B adds field extraction (name, contact, summary, skills, experience,
+projects, education, publications, certifications), PDF link annotations, and fixes for
+header/footer detection and Word bullet fonts. ATS checks, job-description matching, the
+evaluation harness and UI work come later.
 
 ## Layout
 
@@ -16,10 +18,14 @@ projects), ATS checks, matching and UI polish come in Phase 2B and later.
     (`pdfjs-dist`, Apache-2.0) to read words with positions and real font names. It decides word
     breaks from horizontal gaps rather than space glyphs, works out reading order for one- and
     two-column pages, splits each line into left and right segments, flags icon-font glyphs,
-    records per-page layout signals and splits the document into sections.
+    reads link annotations, records per-page layout signals and splits the document into
+    sections.
+  - `src/core/fields/`: field extraction from the sections (pure functions). Anything uncertain
+    is left null or empty and reported as a warning with a fixed message.
   - `src/worker/parse.worker.ts`: a thin Web Worker wrapper around core.
   - `src/ui/`: a bare development page (choose a PDF, see the JSON and the warnings).
-  - `scripts/parse.ts`: a Node CLI that prints the parse result as JSON.
+  - `scripts/parse.ts`: a Node CLI that prints a JSON summary of the parse result (`--full` for
+    everything).
   - `tests/`: Vitest tests and synthetic PDF fixtures.
 - `reference/python/`: the Phase 1 Python parser and FastAPI service. **Frozen.** It is kept as a
   behavioural reference for the port, and it is not developed further. See
@@ -57,7 +63,8 @@ npm run typecheck                   # core (no DOM types) + app
 npm run lint                        # Biome
 npx vitest run --no-file-parallelism
 npm run build                       # static site in app/dist (CSP injected)
-npm run parse -- tests/fixtures/aligned.pdf   # JSON on stdout, writes nothing to disk
+npm run parse -- tests/fixtures/aligned.pdf          # summary JSON on stdout, writes nothing
+npm run parse -- tests/fixtures/aligned.pdf --full   # full result, including words and lines
 ```
 
 Limits: 10 MB, 5 pages, must start with `%PDF-`, no password-protected PDFs.
@@ -65,7 +72,8 @@ Limits: 10 MB, 5 pages, must start with `%PDF-`, no password-protected PDFs.
 To regenerate the fixtures (fake data only):
 
 ```bash
-uv run --project reference/python python tools/make_fixtures.py
+uv run --project reference/python python tools/make_fixtures.py               # all fixtures
+uv run --project reference/python python tools/make_fixtures.py dense.pdf     # only these
 ```
 
 ## Running the Python reference
