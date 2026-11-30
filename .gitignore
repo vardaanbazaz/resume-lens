@@ -35,3 +35,8 @@ uploads/
 .vscode/
 .idea/
 .DS_Store
+
+# eval corpus policy
+eval/private/
+eval/templates-src/
+eval/local-only/
