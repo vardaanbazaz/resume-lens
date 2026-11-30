@@ -1,0 +1,10 @@
+{
+  "id": "table",
+  "split": "dev",
+  "source": "synthetic",
+  "generator": "reference/python/tests/pdf_factory.py:table_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "Skills in a ruled two-column table (Skill / Level) with a header row."
+}

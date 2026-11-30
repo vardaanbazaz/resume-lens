@@ -1,0 +1,27 @@
+{
+  "name": "Casey Example",
+  "email": "casey.example@example.com",
+  "phone": "+15550100155",
+  "links": [],
+  "skills": [
+    "Excel",
+    "SQL",
+    "Tableau",
+    "Process mapping"
+  ],
+  "experience": [
+    {
+      "title": "Operations Analyst",
+      "organization": "Placeholder Logistics Inc",
+      "start": "2020-02",
+      "end": "present",
+      "bulletCount": 2
+    }
+  ],
+  "projects": [],
+  "education": [],
+  "sectionKinds": [
+    "experience",
+    "skills"
+  ]
+}

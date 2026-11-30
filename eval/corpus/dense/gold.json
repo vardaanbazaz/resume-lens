@@ -1,0 +1,93 @@
+{
+  "name": "Riley Placeholder",
+  "email": "riley.placeholder@example.com",
+  "phone": "+15550100177",
+  "links": [
+    {
+      "kind": "other"
+    }
+  ],
+  "skills": [
+    "Git",
+    "Docker",
+    "Make",
+    "Bash",
+    "Terraform",
+    "Grafana",
+    "Postgres",
+    "Redis",
+    "Go",
+    "Rust",
+    "TypeScript",
+    "Python",
+    "SQL",
+    "React",
+    "Express",
+    "Django",
+    "Flask"
+  ],
+  "experience": [
+    {
+      "title": "Platform Engineer",
+      "organization": "Example Freight Co",
+      "start": "2022-01",
+      "end": "present",
+      "bulletCount": 5
+    },
+    {
+      "title": "Software Engineer",
+      "organization": "Sample Grocers Ltd",
+      "start": "2019-03",
+      "end": "2021-12",
+      "bulletCount": 5
+    },
+    {
+      "title": "Data Analyst",
+      "organization": "Demo Analytics Labs",
+      "start": "2017-06",
+      "end": "2019-02",
+      "bulletCount": 5
+    }
+  ],
+  "projects": [
+    {
+      "title": "Toy Compiler",
+      "technologies": [
+        "TypeScript",
+        "Rust"
+      ],
+      "bulletCount": 2
+    },
+    {
+      "title": "Fake Weather Station",
+      "technologies": [
+        "TypeScript",
+        "Rust"
+      ],
+      "bulletCount": 2
+    },
+    {
+      "title": "Sandbox Chess Engine",
+      "technologies": [
+        "TypeScript",
+        "Rust"
+      ],
+      "bulletCount": 2
+    }
+  ],
+  "education": [
+    {
+      "institution": "Example State University",
+      "degree": "B.S.",
+      "field": "Computer Science",
+      "start": "2013",
+      "end": "2017"
+    }
+  ],
+  "sectionKinds": [
+    "experience",
+    "projects",
+    "education",
+    "skills"
+  ]
+}

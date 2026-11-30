@@ -1,0 +1,10 @@
+{
+  "id": "two_column",
+  "split": "test",
+  "source": "synthetic",
+  "generator": "reference/python/tests/pdf_factory.py:two_column_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "Full-width header, then two columns sharing baselines."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "single_column",
+  "split": "dev",
+  "source": "synthetic",
+  "generator": "reference/python/tests/pdf_factory.py:single_column_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "One column; bullets with a wrapped continuation; dates right-aligned on the title line; footer page number."
+}

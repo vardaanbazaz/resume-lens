@@ -1,0 +1,35 @@
+{
+  "name": "Taylor Sample",
+  "email": "taylor.sample@example.com",
+  "phone": "+15550100166",
+  "links": [],
+  "skills": [],
+  "experience": [
+    {
+      "title": "Backend Developer",
+      "organization": "Example Systems Pvt Ltd",
+      "start": "2023-08",
+      "end": "present",
+      "bulletCount": 1
+    },
+    {
+      "title": "Data Analyst",
+      "organization": "Sample University",
+      "start": "2021",
+      "end": "2023",
+      "bulletCount": 1
+    },
+    {
+      "title": "Night Owl",
+      "organization": "Moonlight Collective",
+      "start": "2019",
+      "end": "2021",
+      "bulletCount": 1
+    }
+  ],
+  "projects": [],
+  "education": [],
+  "sectionKinds": [
+    "experience"
+  ]
+}

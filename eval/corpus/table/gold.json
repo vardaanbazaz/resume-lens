@@ -1,0 +1,33 @@
+{
+  "name": "Jane Q. Example",
+  "email": "jane.example@example.com",
+  "phone": "+15550100199",
+  "links": [
+    {
+      "kind": "linkedin"
+    },
+    {
+      "kind": "github"
+    }
+  ],
+  "skills": [
+    "Python",
+    "SQL",
+    "Go"
+  ],
+  "experience": [
+    {
+      "title": "Support Engineer",
+      "organization": "Placeholder Labs",
+      "start": "2019",
+      "end": "2021",
+      "bulletCount": 1
+    }
+  ],
+  "projects": [],
+  "education": [],
+  "sectionKinds": [
+    "skills",
+    "experience"
+  ]
+}

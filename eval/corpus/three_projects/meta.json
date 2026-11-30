@@ -1,0 +1,10 @@
+{
+  "id": "three_projects",
+  "split": "dev",
+  "source": "synthetic",
+  "generator": "tools/make_fixtures.py:three_projects_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "Main real-world layout; 'Title | tech' project headers; wrapped bullets; three education entries with scores."
+}

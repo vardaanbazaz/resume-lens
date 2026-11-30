@@ -1,0 +1,31 @@
+{
+  "name": "Morgan Sample",
+  "email": "morgan.sample@example.com",
+  "phone": "+911234506789",
+  "links": [
+    {
+      "kind": "linkedin"
+    },
+    {
+      "kind": "github"
+    },
+    {
+      "kind": "portfolio"
+    }
+  ],
+  "skills": [],
+  "experience": [],
+  "projects": [
+    {
+      "title": "Sample Tracker",
+      "technologies": [
+        "Python"
+      ],
+      "bulletCount": 1
+    }
+  ],
+  "education": [],
+  "sectionKinds": [
+    "projects"
+  ]
+}

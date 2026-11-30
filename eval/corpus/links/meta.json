@@ -1,0 +1,10 @@
+{
+  "id": "links",
+  "split": "test",
+  "source": "synthetic",
+  "generator": "tools/make_fixtures.py:links_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "Contact links exist only as annotations under 'LinkedIn' / 'GitHub' / 'Portfolio' / 'Email' labels; the email is a mailto annotation."
+}

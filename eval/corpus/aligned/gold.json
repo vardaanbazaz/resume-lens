@@ -1,0 +1,71 @@
+{
+  "name": "Alex Sample",
+  "email": "alex.sample@example.com",
+  "phone": "+15550100123",
+  "links": [
+    {
+      "kind": "other"
+    }
+  ],
+  "skills": [
+    "Go",
+    "Python",
+    "TypeScript",
+    "SQL"
+  ],
+  "experience": [
+    {
+      "title": "Software Engineering Intern",
+      "organization": "Example Robotics Pvt Ltd",
+      "start": "2023-05",
+      "end": "2023-08",
+      "bulletCount": 2
+    },
+    {
+      "title": "Data Engineer (Contract)",
+      "organization": "Sample Analytics Labs",
+      "start": "2022-01",
+      "end": "2023-04",
+      "bulletCount": 1
+    }
+  ],
+  "projects": [
+    {
+      "title": "Parcel Router",
+      "technologies": [
+        "Go",
+        "Redis"
+      ],
+      "bulletCount": 1
+    },
+    {
+      "title": "Budget Bot",
+      "technologies": [
+        "Python"
+      ],
+      "bulletCount": 1
+    },
+    {
+      "title": "Pixel Garden",
+      "technologies": [
+        "TypeScript"
+      ],
+      "bulletCount": 1
+    }
+  ],
+  "education": [
+    {
+      "institution": "Example Institute of Technology",
+      "degree": "B.E.",
+      "field": "Electronics",
+      "start": "2018",
+      "end": "2022"
+    }
+  ],
+  "sectionKinds": [
+    "experience",
+    "education",
+    "projects",
+    "skills"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "aligned",
+  "split": "dev",
+  "source": "synthetic",
+  "generator": "tools/make_fixtures.py:aligned_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "Bold organisation + right location, italic role + right dates; icon-font glyphs in the contact line; raster image. Project technologies are right-aligned italic text, not '| tech'."
+}

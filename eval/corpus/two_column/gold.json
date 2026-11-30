@@ -1,0 +1,51 @@
+{
+  "name": "Jane Q. Example",
+  "email": "jane.example@example.com",
+  "phone": "+15550100199",
+  "links": [
+    {
+      "kind": "linkedin"
+    },
+    {
+      "kind": "github"
+    }
+  ],
+  "skills": [
+    "Kotlin",
+    "Rust",
+    "Terraform",
+    "Kafka",
+    "Redis",
+    "Grafana",
+    "Kubernetes",
+    "Helm",
+    "Argo",
+    "Bash",
+    "Make",
+    "Nix"
+  ],
+  "experience": [
+    {
+      "title": "Platform Engineer",
+      "organization": "Demo Systems Corp",
+      "start": "2020-03",
+      "end": "present",
+      "bulletCount": 5
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "institution": "Example State University",
+      "degree": "M.Sc",
+      "field": "Data Science",
+      "start": "2018",
+      "end": "2020"
+    }
+  ],
+  "sectionKinds": [
+    "experience",
+    "skills",
+    "education"
+  ]
+}

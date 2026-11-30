@@ -1,0 +1,10 @@
+{
+  "id": "swapped",
+  "split": "test",
+  "source": "synthetic",
+  "generator": "tools/make_fixtures.py:swapped_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "Bold role + dates, then italic organisation + location; one entry without keyword hints."
+}

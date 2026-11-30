@@ -1,0 +1,100 @@
+{
+  "name": "Jordan Placeholder",
+  "email": "jordan.placeholder@example.com",
+  "phone": "+911234506780",
+  "links": [
+    {
+      "kind": "linkedin"
+    }
+  ],
+  "skills": [
+    "Go",
+    "Python",
+    "TypeScript",
+    "SQL",
+    "React",
+    "Dexie.js (IndexedDB)",
+    "FastAPI",
+    "Express",
+    "Django",
+    "Git",
+    "Docker",
+    "Linux"
+  ],
+  "experience": [
+    {
+      "title": "Software Engineering Intern (Internship)",
+      "organization": "Example Robotics Pvt Ltd",
+      "start": "2026-01",
+      "end": "2026-06",
+      "bulletCount": 2
+    },
+    {
+      "title": "Research Intern",
+      "organization": "Example Defence Research Lab (EDRL)",
+      "start": "2025-05",
+      "end": "2025-07",
+      "bulletCount": 1
+    }
+  ],
+  "projects": [
+    {
+      "title": "Parcel Router",
+      "technologies": [
+        "Go",
+        "Redis",
+        "Docker"
+      ],
+      "bulletCount": 1
+    },
+    {
+      "title": "Budget Bot",
+      "technologies": [
+        "Python",
+        "SQLite"
+      ],
+      "bulletCount": 2
+    },
+    {
+      "title": "Pixel Garden",
+      "technologies": [
+        "TypeScript",
+        "Dexie.js (IndexedDB)",
+        "React"
+      ],
+      "bulletCount": 1
+    }
+  ],
+  "education": [
+    {
+      "institution": "Example Institute of Technology",
+      "degree": "Bachelor of Technology",
+      "field": "Computer Science",
+      "start": "2022",
+      "end": "2026"
+    },
+    {
+      "institution": "Sample Senior Secondary School",
+      "degree": "Class XII",
+      "field": null,
+      "start": "2020",
+      "end": "2022"
+    },
+    {
+      "institution": "Example Online University",
+      "degree": "Diploma",
+      "field": "Data Science",
+      "start": "2025",
+      "end": "2026"
+    }
+  ],
+  "sectionKinds": [
+    "summary",
+    "experience",
+    "projects",
+    "education",
+    "skills",
+    "publications",
+    "certifications"
+  ]
+}

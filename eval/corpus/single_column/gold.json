@@ -1,0 +1,61 @@
+{
+  "name": "Jane Q. Example",
+  "email": "jane.example@example.com",
+  "phone": "+15550100199",
+  "links": [
+    {
+      "kind": "linkedin"
+    },
+    {
+      "kind": "github"
+    }
+  ],
+  "skills": [
+    "Python",
+    "Go",
+    "SQL",
+    "Docker",
+    "Git",
+    "PostgreSQL (with PostGIS, TimescaleDB)"
+  ],
+  "experience": [
+    {
+      "title": "Software Engineer",
+      "organization": "Example Widgets Inc.",
+      "start": "2021-01",
+      "end": "present",
+      "bulletCount": 2
+    },
+    {
+      "title": "Data Analyst Intern",
+      "organization": "Sample Analytics Ltd",
+      "start": "2019-06",
+      "end": "2020-12",
+      "bulletCount": 1
+    }
+  ],
+  "projects": [
+    {
+      "title": "Resume Toolkit",
+      "technologies": [],
+      "bulletCount": 1
+    }
+  ],
+  "education": [
+    {
+      "institution": "Example Institute of Technology",
+      "degree": "B.Tech",
+      "field": "Computer Science",
+      "start": "2015",
+      "end": "2019"
+    }
+  ],
+  "sectionKinds": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "projects",
+    "certifications"
+  ]
+}
