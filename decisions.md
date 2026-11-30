@@ -2,6 +2,27 @@
 
 Newest first.
 
+### 2026-11-30 — Dev-split regression test uses an exact known-failures list
+- **Decision:** `app/tests/eval.test.ts` scores every dev case and requires the set of failing (case, field) pairs to equal the dev lines of `eval/KNOWN_FAILURES.md` exactly (line format ``- `<case>` `<field>`: note``). Test-split cases are not part of the test.
+- **Why:** A plain "dev scores 1.0" test would either hide parser findings or go red forever. An exact match makes both a fix and a new regression visible, and keeps the list honest.
+- **Alternatives considered:** A subset check (hides new regressions); a JSON allowlist (a second place to keep in sync with the human-readable list).
+- **Tradeoff accepted:** The Markdown file has a strict line format that the test parses.
+- **Source:** made-now
+
+### 2026-11-30 — Scorer: per-field metrics with n, order-matched entries, no bootstrap
+- **Decision:** `app/eval/scoring.ts` normalises text (case-fold, collapse whitespace, strip trailing `. , ; : ! ?`) and phones (digits plus a leading `+`). Name, email and phone are exact; link kinds, skills, section kinds and project technologies are set F1 (both empty = 1, one empty = 0). Entries are matched by order; when the counts differ, every gold field of that section fails and the count error is reported. Every metric is a mean with its n. The parser's untitled `header` section is never scored. Dev, test and private are reported separately; private only as aggregates in the result files.
+- **Why:** The task asks for simple, explainable per-field numbers. With nine synthetic cases, confidence intervals would suggest precision the corpus does not have, so results carry n and an explicit "not a generalisation claim" line instead.
+- **Alternatives considered:** Best-match alignment of entries (Hungarian or greedy, hides count and order errors); fuzzy string similarity (hard to interpret, rewards near misses); bootstrap intervals (meaningless at this n).
+- **Tradeoff accepted:** One missing or extra entry fails every field of that section, including entries that were parsed correctly.
+- **Source:** made-now
+
+### 2026-11-30 — Evaluation corpus: per-case folders, hand-written gold, dev/test split, gitignored private cases
+- **Decision:** Each case is `eval/corpus/<id>/{resume.pdf, gold.json, meta.json}`. In `gold.json` an omitted key is not scored, while `null` / `[]` mean "must be empty". `meta.json` records split, source, licence, attribution and redistributability. `eval/private/<id>/` has the same layout, is gitignored, and is scored as private. `npm run eval:init` writes drafts (`draft: true`) from parser output, which the scorer skips. The corpus is seeded with nine fixtures copied byte for byte from `app/tests/fixtures/`, labelled by hand from the generator source. `swapped`, `two_column` and `links` form the test split.
+- **Why:** Gold must be independent of the parser, test cases must stay unexamined, and real resumes must never enter the repository. Copying the PDFs (instead of symlinking or regenerating) keeps each case self-contained and the bytes identical, since reportlab embeds timestamps.
+- **Alternatives considered:** Labels mirroring the full `ParsedDocument` (couples labels to parser internals); symlinks to the fixtures (fragile on some platforms and archives); drafts counted as gold (confirmation bias).
+- **Tradeoff accepted:** The PDFs are duplicated in the repository (about 90 KB). Every seeded case was also a development fixture, so the test split is not truly unseen.
+- **Source:** made-now
+
 ### 2026-11-27 — Header/footer bands need isolation or repetition, not just position
 - **Decision:** The fixed top/bottom 6% rule is replaced by a document-level pass, `layout.ts:markBands`, which runs after every page is extracted. A line is in a band only if (a) it sits in the outer 8% of the page and is separated from the body by blank space wider than 2.5 × the page's median line pitch, or (b) on multi-page documents, its digit-normalised text repeats within 3 pt of the same height on at least 2 pages (header if in the top half of the page, footer if in the bottom half). Line pitch is the median top-to-top distance between rows, where tops within 1 pt are merged so that two-column lines on one baseline count once; pages with fewer than 3 rows get no rule (a) bands. The page-number artifact rule is unchanged (a bare page number inside a band). `PageLayout` gains `linePitch`, and the band counts are filled in after the pass.
 - **Why:** On a real single-page resume, the 6% rule flagged the name lines and the last two skills lines as header/footer, because the content ran close to the page edges.

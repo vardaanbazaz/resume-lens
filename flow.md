@@ -8,6 +8,8 @@
 | Parse worker | `app/src/worker/parse.worker.ts` (`self.onmessage`) | created by `App` with `new Worker(new URL(...), { type: "module" })` |
 | Library | `app/src/core/parse.ts:parsePdf(bytes, pdfjs)` | bytes -> `ParsedDocument`; caller injects pdf.js |
 | CLI | `app/scripts/parse.ts:main` | `npm run parse -- <file.pdf> [--full]` (tsx, legacy pdf.js build, JSON summary on stdout; `--full` for the whole result) |
+| Eval scorer | `app/eval/score.ts:main` | `npm run eval` (scores `eval/corpus/` and the gitignored `eval/private/`; writes `eval/results/latest.json` and `latest.md`) |
+| Eval draft | `app/eval/init.ts:main` | `npm run eval:init -- <file.pdf> <id> [--private]` (writes a draft case from parser output) |
 | Tests | `app/tests/*.test.ts` | `npx vitest run --no-file-parallelism` (fixtures in `app/tests/fixtures/`) |
 | Fixture generator | `tools/make_fixtures.py:main` | `uv run --project reference/python python tools/make_fixtures.py [name.pdf ...]` (only the named fixtures when names are given) |
 | Frozen reference | `reference/python/` | `uv run pytest -q` (see "Python reference" below) |
@@ -25,6 +27,19 @@ No server, no background jobs.
 ## CLI
 
 `scripts/parse.ts:main` points `console.log` at stderr, then parses its arguments (one file, optional `--full`; anything else prints the usage and exits with 2). It dynamically imports `pdfjs-dist/legacy/build/pdf.mjs` and `src/core/index`, reads the file into memory with `readFile`, and calls `parsePdf`. By default it writes a summary to stdout: `{ resume, warnings, sections: [{ kind, title, lineCount }], layout }`, with no words or lines. With `--full` it writes the whole `ParsedDocument`. Errors go to stderr as `error: <code>: <fixed message>` with exit code 1. Nothing is written to disk.
+
+## Evaluation
+
+`eval/score.ts:main` points `console.log` at stderr, then:
+
+1. `eval/corpus.ts:loadCases(CORPUS_DIR, false)` and `loadCases(PRIVATE_DIR, true)`: one case per folder (`meta.json`, `gold.json`, `resume.pdf`). Drafts (`draft: true`) and malformed cases are returned as skipped. Paths come from `import.meta.url`, so the script works from any directory.
+2. Per case, `eval/corpus.ts:evaluateCase`: reads the PDF into memory, calls `core/parse.ts:parsePdf` with the legacy pdf.js build (for private cases all `console` output is silenced during the parse), then `eval/scoring.ts:scoreCase(gold, doc)`. A `ParseError` is recorded and the case is scored against an empty result.
+3. `scoring.ts:scoreCase` -> `normalizeText` / `normalizePhone` (exact fields), `setF1` (link kinds, skills, section kinds without `header`), `matchEntries` (experience, projects, education: count, then per-field by order) -> `Observation[]` and `CountError[]`.
+4. `scoring.ts:aggregate` per group (dev, test, private) and `scoring.ts:failures` per case. `score.ts` writes `eval/results/latest.json` and `latest.md` (private cases as aggregates only) and prints a summary.
+
+`eval/init.ts:main` checks its arguments and that the case does not exist, silences `console`, parses the PDF, and writes `resume.pdf`, `scoring.ts:draftGold(doc)` as `gold.json`, and `meta.json` with `draft: true`.
+
+`tests/eval.test.ts` unit-tests `scoring.ts` and `loadCases`, and runs `evaluateCase` on every dev case, comparing the failures with `eval/KNOWN_FAILURES.md`.
 
 ## Core pipeline
 

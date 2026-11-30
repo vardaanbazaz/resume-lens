@@ -3,12 +3,15 @@
 A resume parser plus an ATS-parseability checker with job-description matching, evaluated on a
 labelled resume set.
 
-**Status:** Phase 2B. The project is a browser-only TypeScript app with no server (static
+**Status:** Phase 3A. The project is a browser-only TypeScript app with no server (static
 hosting). Phase 2A added the restructure, the app scaffold, and layout-aware PDF extraction with
-section splitting. Phase 2B adds field extraction (name, contact, summary, skills, experience,
+section splitting. Phase 2B added field extraction (name, contact, summary, skills, experience,
 projects, education, publications, certifications), PDF link annotations, and fixes for
-header/footer detection and Word bullet fonts. ATS checks, job-description matching, the
-evaluation harness and UI work come later.
+header/footer detection and Word bullet fonts. Phase 3A adds the evaluation corpus format, a
+scorer (`npm run eval`) and a results report, seeded with nine synthetic cases; see
+[`eval/README.md`](eval/README.md) and [`eval/results/latest.md`](eval/results/latest.md). The
+corpus is small and synthetic, so its numbers are not a claim about real resumes. ATS checks,
+job-description matching and UI work come later.
 
 ## Layout
 
@@ -32,7 +35,9 @@ evaluation harness and UI work come later.
   [`reference/python/KNOWN_ISSUES.md`](reference/python/KNOWN_ISSUES.md) for the failures the
   TypeScript port must beat.
 - `tools/make_fixtures.py`: writes the synthetic test PDFs into `app/tests/fixtures/`.
-- `eval/`: planned layout of the labelled evaluation set (no data yet).
+- `app/eval/`: the evaluation scorer (`npm run eval`) and draft-case helper (`npm run eval:init`).
+- `eval/`: the labelled corpus (`corpus/`, plus a gitignored `private/` for real resumes), results
+  and known failures. See [`eval/README.md`](eval/README.md).
 - `docs/`: placeholder.
 
 See `flow.md` for the execution flow and `decisions.md` for the decision log.
@@ -65,6 +70,7 @@ npx vitest run --no-file-parallelism
 npm run build                       # static site in app/dist (CSP injected)
 npm run parse -- tests/fixtures/aligned.pdf          # summary JSON on stdout, writes nothing
 npm run parse -- tests/fixtures/aligned.pdf --full   # full result, including words and lines
+npm run eval                        # score eval/corpus (and eval/private), write eval/results/latest.*
 ```
 
 Limits: 10 MB, 5 pages, must start with `%PDF-`, no password-protected PDFs.

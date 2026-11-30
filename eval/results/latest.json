@@ -1,0 +1,286 @@
+{
+  "parserVersion": "0.3.0-2b",
+  "note": "The corpus is small and synthetic; these numbers describe these cases only and are not a claim about how the parser generalises to real resumes.",
+  "groups": {
+    "dev": {
+      "cases": 6,
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 6
+        },
+        "email": {
+          "score": 1,
+          "n": 6
+        },
+        "phone": {
+          "score": 1,
+          "n": 6
+        },
+        "links.kinds": {
+          "score": 1,
+          "n": 6
+        },
+        "skills": {
+          "score": 1,
+          "n": 6
+        },
+        "sectionKinds": {
+          "score": 1,
+          "n": 6
+        },
+        "experience.count": {
+          "score": 1,
+          "n": 6
+        },
+        "experience.title": {
+          "score": 1,
+          "n": 11
+        },
+        "experience.organization": {
+          "score": 1,
+          "n": 11
+        },
+        "experience.start": {
+          "score": 1,
+          "n": 11
+        },
+        "experience.end": {
+          "score": 1,
+          "n": 11
+        },
+        "experience.bulletCount": {
+          "score": 1,
+          "n": 11
+        },
+        "projects.count": {
+          "score": 1,
+          "n": 6
+        },
+        "projects.title": {
+          "score": 1,
+          "n": 10
+        },
+        "projects.technologies": {
+          "score": 1,
+          "n": 10
+        },
+        "projects.bulletCount": {
+          "score": 1,
+          "n": 10
+        },
+        "education.count": {
+          "score": 1,
+          "n": 6
+        },
+        "education.institution": {
+          "score": 1,
+          "n": 6
+        },
+        "education.degree": {
+          "score": 1,
+          "n": 6
+        },
+        "education.field": {
+          "score": 1,
+          "n": 6
+        },
+        "education.start": {
+          "score": 1,
+          "n": 6
+        },
+        "education.end": {
+          "score": 1,
+          "n": 6
+        }
+      }
+    },
+    "test": {
+      "cases": 3,
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 3
+        },
+        "email": {
+          "score": 1,
+          "n": 3
+        },
+        "phone": {
+          "score": 1,
+          "n": 3
+        },
+        "links.kinds": {
+          "score": 1,
+          "n": 3
+        },
+        "skills": {
+          "score": 1,
+          "n": 3
+        },
+        "sectionKinds": {
+          "score": 1,
+          "n": 3
+        },
+        "experience.count": {
+          "score": 1,
+          "n": 3
+        },
+        "projects.count": {
+          "score": 1,
+          "n": 3
+        },
+        "projects.title": {
+          "score": 1,
+          "n": 1
+        },
+        "projects.technologies": {
+          "score": 1,
+          "n": 1
+        },
+        "projects.bulletCount": {
+          "score": 1,
+          "n": 1
+        },
+        "education.count": {
+          "score": 1,
+          "n": 3
+        },
+        "experience.title": {
+          "score": 0.75,
+          "n": 4
+        },
+        "experience.organization": {
+          "score": 0.75,
+          "n": 4
+        },
+        "experience.start": {
+          "score": 1,
+          "n": 4
+        },
+        "experience.end": {
+          "score": 1,
+          "n": 4
+        },
+        "experience.bulletCount": {
+          "score": 1,
+          "n": 4
+        },
+        "education.institution": {
+          "score": 1,
+          "n": 1
+        },
+        "education.degree": {
+          "score": 0,
+          "n": 1
+        },
+        "education.field": {
+          "score": 0,
+          "n": 1
+        },
+        "education.start": {
+          "score": 1,
+          "n": 1
+        },
+        "education.end": {
+          "score": 1,
+          "n": 1
+        }
+      }
+    },
+    "private": {
+      "cases": 0,
+      "metrics": {}
+    }
+  },
+  "cases": [
+    {
+      "id": "aligned",
+      "split": "dev",
+      "error": null,
+      "failures": [],
+      "countErrors": [],
+      "warnings": [
+        "icon_font_glyphs"
+      ]
+    },
+    {
+      "id": "dense",
+      "split": "dev",
+      "error": null,
+      "failures": [],
+      "countErrors": [],
+      "warnings": []
+    },
+    {
+      "id": "links",
+      "split": "test",
+      "error": null,
+      "failures": [],
+      "countErrors": [],
+      "warnings": [
+        "no_experience_section"
+      ]
+    },
+    {
+      "id": "single_column",
+      "split": "dev",
+      "error": null,
+      "failures": [],
+      "countErrors": [],
+      "warnings": []
+    },
+    {
+      "id": "swapped",
+      "split": "test",
+      "error": null,
+      "failures": [
+        "experience[2].title",
+        "experience[2].organization"
+      ],
+      "countErrors": [],
+      "warnings": [
+        "experience_header_ambiguous"
+      ]
+    },
+    {
+      "id": "table",
+      "split": "dev",
+      "error": null,
+      "failures": [],
+      "countErrors": [],
+      "warnings": []
+    },
+    {
+      "id": "three_projects",
+      "split": "dev",
+      "error": null,
+      "failures": [],
+      "countErrors": [],
+      "warnings": []
+    },
+    {
+      "id": "two_column",
+      "split": "test",
+      "error": null,
+      "failures": [
+        "education[0].degree",
+        "education[0].field"
+      ],
+      "countErrors": [],
+      "warnings": []
+    },
+    {
+      "id": "word_bullets",
+      "split": "dev",
+      "error": null,
+      "failures": [],
+      "countErrors": [],
+      "warnings": []
+    }
+  ],
+  "skipped": {
+    "draft": 0,
+    "invalid": 0
+  }
+}
