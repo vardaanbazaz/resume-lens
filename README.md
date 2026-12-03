@@ -3,7 +3,7 @@
 A resume parser plus an ATS-parseability checker with job-description matching, evaluated on a
 labelled resume set.
 
-**Status:** Phase 3B. The project is a browser-only TypeScript app with no server (static
+**Status:** Phase 4. The project is a browser-only TypeScript app with no server (static
 hosting). Phase 2A added the restructure, the app scaffold, and layout-aware PDF extraction with
 section splitting. Phase 2B added field extraction (name, contact, summary, skills, experience,
 projects, education, publications, certifications), PDF link annotations, and fixes for
@@ -14,7 +14,12 @@ scorer (`npm run eval`) and a results report, seeded with nine synthetic cases; 
 `eval/results/`), adds a gitignored local corpus of sixteen public resume templates
 ([`eval/LOCAL_CORPUS.md`](eval/LOCAL_CORPUS.md)) and a privacy policy
 ([`PRIVACY.md`](PRIVACY.md)). The corpora are small and synthetic or placeholder-only, so their
-numbers are not a claim about real resumes. ATS checks,
+numbers are not a claim about real resumes. Phase 4 (parser 0.4.0-4) makes the parser
+generalise beyond styled headings and bold entry headers: broader heading vocabulary,
+typographic heading cues, entries without bold headers, name selection, emoji handling (new
+warning `emoji_glyphs`) and small extraction fixes, driven only by the dev failures in
+[`eval/KNOWN_FAILURES.md`](eval/KNOWN_FAILURES.md). `npm run eval -- --dev-only` scores only dev
+cases. ATS checks,
 job-description matching and UI work come later.
 
 ## Layout
@@ -76,6 +81,7 @@ npm run build                       # static site in app/dist (CSP injected)
 npm run parse -- tests/fixtures/aligned.pdf          # summary JSON on stdout, writes nothing
 npm run parse -- tests/fixtures/aligned.pdf --full   # full result, including words and lines
 npm run eval                        # score eval/corpus (and eval/private), write eval/results/latest.*
+npm run eval -- --dev-only          # dev cases only, no test numbers, writes nothing
 ```
 
 Limits: 10 MB, 5 pages, must start with `%PDF-`, no password-protected PDFs.
