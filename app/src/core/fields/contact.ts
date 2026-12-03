@@ -8,7 +8,7 @@ import type { Contact, ContactLink, Line, LinkAnnotation, LinkKind } from "../mo
 
 const EMAIL_RE = /(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![\w-])/g;
 /** Spaces only (no newlines): a number must never merge with digits on another line. */
-const PHONE_CANDIDATE_RE = /(?<![\w+])\+?\(?\d[\d \t().-]{7,}\d(?![\w])/g;
+const PHONE_CANDIDATE_RE = /(?<![\w+])\+?\(?\d[\d \t().·•∙‧-]{7,}\d(?![\w])/g;
 const YEAR_TOKEN_RE = /^(?:19|20)\d{2}$/;
 
 export function findEmail(text: string): string | null {
@@ -50,6 +50,9 @@ const TEXT_URL_RE = new RegExp(
   "giu",
 );
 
+/** "LinkedIn: /in/handle": a profile path without its domain. */
+const LINKEDIN_PATH_RE = /(?<![\w/.])\/in\/[\w%-]+/g;
+
 /** URLs written in the text (emails excluded), as written. */
 export function findTextUrls(text: string): string[] {
   const withoutEmails = text.replace(EMAIL_RE, " ");
@@ -58,6 +61,7 @@ export function findTextUrls(text: string): string[] {
     const url = m[0].replace(/[.,;:]+$/, "");
     if (/[a-z]/i.test(url)) out.push(url);
   }
+  for (const m of withoutEmails.matchAll(LINKEDIN_PATH_RE)) out.push(`linkedin.com${m[0]}`);
   return out;
 }
 

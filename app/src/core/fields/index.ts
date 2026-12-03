@@ -40,8 +40,19 @@ function linesOf(input: FieldsInput, kind: SectionKind): Line[] {
     .filter((l): l is Line => l !== undefined);
 }
 
+/** Sections that hold contact details ("Contact", "Links", "Social"), read like the header. */
+const CONTACT_TITLE_RE = /^(?:contact|links|social|profiles?|connect|find me)\b/i;
+
 export function extractResume(input: FieldsInput): FieldsResult {
-  const headerLines = linesOf(input, "header");
+  const contactSections = input.sections.filter(
+    (s) => s.kind === "other" && s.title !== null && CONTACT_TITLE_RE.test(s.title),
+  );
+  const headerLines = [
+    ...linesOf(input, "header"),
+    ...contactSections
+      .flatMap((s) => s.lineIndexes.map((i) => input.lines[i]))
+      .filter((l): l is Line => l !== undefined),
+  ];
   const experienceLines = linesOf(input, "experience");
   const summaryLines = linesOf(input, "summary");
   const resume: ResumeFields = {
