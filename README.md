@@ -3,14 +3,18 @@
 A resume parser plus an ATS-parseability checker with job-description matching, evaluated on a
 labelled resume set.
 
-**Status:** Phase 3A. The project is a browser-only TypeScript app with no server (static
+**Status:** Phase 3B. The project is a browser-only TypeScript app with no server (static
 hosting). Phase 2A added the restructure, the app scaffold, and layout-aware PDF extraction with
 section splitting. Phase 2B added field extraction (name, contact, summary, skills, experience,
 projects, education, publications, certifications), PDF link annotations, and fixes for
 header/footer detection and Word bullet fonts. Phase 3A adds the evaluation corpus format, a
 scorer (`npm run eval`) and a results report, seeded with nine synthetic cases; see
-[`eval/README.md`](eval/README.md) and [`eval/results/latest.md`](eval/results/latest.md). The
-corpus is small and synthetic, so its numbers are not a claim about real resumes. ATS checks,
+[`eval/README.md`](eval/README.md) and [`eval/results/latest.md`](eval/results/latest.md). Phase
+3B hardens the scorer (unknown gold/meta keys make a case invalid; private results never reach
+`eval/results/`), adds a gitignored local corpus of sixteen public resume templates
+([`eval/LOCAL_CORPUS.md`](eval/LOCAL_CORPUS.md)) and a privacy policy
+([`PRIVACY.md`](PRIVACY.md)). The corpora are small and synthetic or placeholder-only, so their
+numbers are not a claim about real resumes. ATS checks,
 job-description matching and UI work come later.
 
 ## Layout
@@ -36,8 +40,8 @@ job-description matching and UI work come later.
   TypeScript port must beat.
 - `tools/make_fixtures.py`: writes the synthetic test PDFs into `app/tests/fixtures/`.
 - `app/eval/`: the evaluation scorer (`npm run eval`) and draft-case helper (`npm run eval:init`).
-- `eval/`: the labelled corpus (`corpus/`, plus a gitignored `private/` for real resumes), results
-  and known failures. See [`eval/README.md`](eval/README.md).
+- `eval/`: the labelled corpus (`corpus/`, plus the gitignored `local-only/` for templates that
+  may not be redistributed and `private/` for real resumes), results and known failures. See [`eval/README.md`](eval/README.md).
 - `docs/`: placeholder.
 
 See `flow.md` for the execution flow and `decisions.md` for the decision log.
@@ -54,7 +58,8 @@ storage of resume content. Several layers back this up:
 - pdf.js is configured never to fetch anything: no worker fetch, and no standard-font, CMap or
   wasm URLs.
 
-Parser warnings carry fixed messages only, never resume text.
+Parser warnings carry fixed messages only, never resume text. The full policy, including how
+evaluation data is handled, is in [`PRIVACY.md`](PRIVACY.md).
 
 ## Running the app
 
