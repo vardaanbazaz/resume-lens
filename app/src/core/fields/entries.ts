@@ -8,7 +8,7 @@
  */
 
 import type { Line, Segment, Word } from "../models";
-import { isDateOnly, parseAnyDate } from "./dates";
+import { isDateOnly, parseAnyDate, parseDateRange } from "./dates";
 import { splitTopLevel, stripBullet, trimSeparators } from "./text";
 
 /** A segment ending within this many points of the section's right edge is right-aligned. */
@@ -107,7 +107,9 @@ export function isSubHeader(line: Line, geo: SectionGeometry): boolean {
 }
 
 /** Separators between header parts: " | ", " – ", " — ", " - ", " @ ", " at ". */
-export const PART_SEP_RE = /\s+(?:\||[–—-]|@|at)\s+|\s*\|\s*/i;
+// "at" does not split inside an institution name ("University of Texas at Austin").
+export const PART_SEP_RE =
+  /\s+(?:\||[–—-]|@)\s+|\s*\|\s*|(?<!\b(?:university|college|institute|school|academy|polytechnic)\b[^|–—@-]*)\s+at\s+/i;
 
 export function headerParts(text: string): string[] {
   return splitTopLevel(text, PART_SEP_RE)
@@ -118,7 +120,7 @@ export function headerParts(text: string): string[] {
 // ---- role / organisation -------------------------------------------------------------------
 
 const ROLE_RE =
-  /\b(?:engineer(?:ing)?|developer|intern(?:ship)?|analyst|scientist|manager|lead|researcher|consultant|designer|architect|associate|director|head|specialist|assistant|administrator|officer|coordinator|programmer|founder|co-founder|trainee|fellow|technician|executive|sde|swe|volunteer|tutor|president|secretary)\b/i;
+  /\b(?:engineer(?:ing)?|developer|intern(?:ship)?|analyst|scientist|manager|lead|researcher|consultant|designer|architect|associate|director|head|specialist|assistant|administrator|officer|coordinator|programmer|founder|co-founder|trainee|fellow|technician|executive|sde|swe|volunteer|tutor|president|secretary|accountant|auditor|controller|teacher|instructor|lecturer|professor|clerk|representative|supervisor|paralegal|attorney|therapist|pharmacist|nurse|writer|editor|strategist|planner|advisor|adviser|recruiter|trainer)\b/i;
 /** Legal forms and institution words: strong evidence of an organisation. */
 const ORG_STRONG_RE =
   /\b(?:pvt|private|ltd|limited|inc|llc|llp|corp|corporation|company|gmbh|plc|university|college|institute|school|organi[sz]ation|foundation|bank|hospital|ministry|council)\b\.?/i;
@@ -166,10 +168,15 @@ export function decide(style: Vote, pairing: Vote, keywords: Vote): Vote {
 // ---- grouping lines into entries -----------------------------------------------------------
 
 export interface Block {
-  /** Header line plus at most one companion line. */
+  /** Header lines (a header line plus companions, or the lines up to a standalone date line). */
   header: Line[];
   /** Bullets (marker stripped, continuations joined) and other body lines. */
   items: string[];
+  /**
+   * Plain lines between the header and the first marked bullet ("Supervisor: ...", a one-line
+   * summary): description text, not bullets. Empty when the entry has no marked bullets.
+   */
+  lead: string[];
   /** Started by a sub-header (second role under the previous organisation). */
   subHeader: boolean;
 }
@@ -178,12 +185,52 @@ export interface GroupOptions {
   isCompanion?: (line: Line, geo: SectionGeometry) => boolean;
   /** Let a non-bold line with a right-aligned date start an entry after bullets. */
   subHeaders?: boolean;
+  /** Drop "Label: value" lines (supervisor, hours per week) that precede the bullets. */
+  dropLabelLines?: boolean;
+}
+
+/** A gap above a line this many times the median line pitch separates entries. */
+export const ENTRY_GAP_RATIO = 1.6;
+/** A header line is this many points larger than the section's body text. */
+const ENTRY_SIZE_MARGIN = 1.5;
+const MAX_HEADER_WORDS = 10;
+const LABEL_LINE_RE = /^[\p{L}][\p{L} &/'-]{0,30}:\s*\S/u;
+
+function median(values: number[]): number {
+  const s = [...values].sort((a, b) => a - b);
+  if (s.length === 0) return 0;
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? (s[mid] as number) : ((s[mid - 1] as number) + (s[mid] as number)) / 2;
+}
+
+/** Does the line carry a date: only a date, a date range, or a right-aligned date? */
+export function hasDateCue(line: Line, geo: SectionGeometry): boolean {
+  if (stripBullet(line.text).bullet) return false;
+  if (isDateOnly(line.text)) return true;
+  const right = rightSegment(line, geo);
+  if (right !== null && isDateOnly(right.text)) return true;
+  const range = parseDateRange(leftText(line, geo));
+  return range !== null && line.text.split(/\s+/).length <= MAX_HEADER_WORDS;
+}
+
+/** Same column positions on both lines: consecutive rows of a table of one-line entries. */
+function sameColumns(a: Line, b: Line): boolean {
+  return (
+    a.segments.length >= 3 &&
+    a.segments.length === b.segments.length &&
+    a.segments.every((s, i) => Math.abs(s.x0 - (b.segments[i] as Segment).x0) <= 2)
+  );
 }
 
 /**
  * Split a section's lines into entries. Bullet lines become items; a non-bullet, non-header
  * line right after a bullet is that bullet's wrapped continuation (joined with a space). At
  * most one companion line joins a header; any other plain line is an item of its own.
+ *
+ * Entries without bold headers start at: a line with a right-aligned date or a date range after
+ * the entry's body; a short line set apart by a gap well above the line pitch that is followed
+ * by a date line, a bullet or that is larger than the body text; and a row of a table of
+ * one-line entries. The header then runs up to a standalone date line when one follows closely.
  */
 export function groupEntries(
   lines: Line[],
@@ -191,57 +238,116 @@ export function groupEntries(
   opts: GroupOptions = {},
 ): Block[] {
   const isCompanion = opts.isCompanion ?? isCompanionLine;
+  const pitch = median(lines.slice(1).map((l, i) => l.top - (lines[i] as Line).top));
+  const bodySize = median(lines.map((l) => l.size));
   const blocks: Block[] = [];
   let cur: Block | null = null;
   let lastWasBullet = false;
   let companionOpen = false;
-  for (const line of lines) {
+  let sawMarker = false;
+
+  const newBlock = (header: Line[], subHeader = false): void => {
+    cur = { header, items: [], lead: [], subHeader };
+    blocks.push(cur);
+    lastWasBullet = false;
+    companionOpen = header.length === 1;
+    sawMarker = false;
+  };
+  /** Lines i..j where j is a standalone date line at most two lines below; else just i. */
+  const headerSpan = (i: number): Line[] => {
+    for (const j of [i + 1, i + 2]) {
+      const l = lines[j];
+      if (!l || stripBullet(l.text).bullet) break;
+      if (isDateOnly(l.text) && rightSegment(l, geo) === null) return lines.slice(i, j + 1);
+    }
+    return [lines[i] as Line];
+  };
+  const startsUnmarked = (i: number): boolean => {
+    const line = lines[i] as Line;
+    const prev = lines[i - 1];
+    if (!prev || pitch <= 0 || line.top - prev.top < ENTRY_GAP_RATIO * pitch) return false;
+    const text = stripBullet(line.text).text;
+    if (text.split(/\s+/).length > MAX_HEADER_WORDS || /[.!?]$/.test(text)) return false;
+    const next = lines[i + 1];
+    const after = lines[i + 2];
+    return (
+      (next !== undefined && (hasDateCue(next, geo) || stripBullet(next.text).bullet)) ||
+      (after !== undefined && hasDateCue(after, geo)) ||
+      line.size >= bodySize + ENTRY_SIZE_MARGIN
+    );
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] as Line;
     const s = stripBullet(line.text);
     if (s.text === "") continue;
     if (s.bullet) {
-      if (!cur) {
-        cur = { header: [], items: [], subHeader: false };
-        blocks.push(cur);
+      if (!cur) newBlock([]);
+      const open = cur as Block | null;
+      if (open && !sawMarker && open.items.length > 0) {
+        // Plain lines before the first marked bullet are description, not bullets.
+        open.lead.push(...open.items);
+        open.items = [];
       }
-      cur.items.push(s.text);
+      sawMarker = true;
+      open?.items.push(s.text);
       lastWasBullet = true;
       companionOpen = false;
       continue;
     }
     if (isHeaderLine(line, geo)) {
-      cur = { header: [line], items: [], subHeader: false };
-      blocks.push(cur);
-      lastWasBullet = false;
+      newBlock([line]);
       companionOpen = true;
       continue;
     }
-    if (lastWasBullet && cur) {
+    const open = cur as Block | null;
+    if (lastWasBullet && open) {
       if (opts.subHeaders && isSubHeader(line, geo)) {
-        cur = { header: [line], items: [], subHeader: true };
-        blocks.push(cur);
-        lastWasBullet = false;
+        newBlock([line], true);
         companionOpen = true;
         continue;
       }
-      const i = cur.items.length - 1;
-      cur.items[i] = `${cur.items[i]} ${s.text}`;
+      if (startsUnmarked(i)) {
+        newBlock(headerSpan(i));
+        i += (cur as unknown as Block).header.length - 1;
+        continue;
+      }
+      const k = open.items.length - 1;
+      open.items[k] = `${open.items[k]} ${s.text}`;
       continue;
     }
-    if (!cur) {
+    if (!open) {
       // No styled header before this line (unstyled resume): it heads the first entry.
-      cur = { header: [line], items: [], subHeader: false };
-      blocks.push(cur);
-      companionOpen = true;
+      newBlock(headerSpan(i));
+      i += (cur as unknown as Block).header.length - 1;
       continue;
     }
-    if (companionOpen && cur.header.length === 1 && isCompanion(line, geo)) {
-      cur.header.push(line);
+    const prev = lines[i - 1];
+    if (
+      (open.items.length + open.lead.length > 0 &&
+        ((rightSegment(line, geo) !== null && hasDateCue(line, geo)) || startsUnmarked(i))) ||
+      (prev !== undefined && sameColumns(prev, line))
+    ) {
+      newBlock(headerSpan(i));
+      i += (cur as unknown as Block).header.length - 1;
+      continue;
+    }
+    if (companionOpen && open.header.length === 1 && isCompanion(line, geo)) {
+      open.header.push(line);
       companionOpen = false;
       continue;
     }
-    cur.items.push(s.text);
     companionOpen = false;
     lastWasBullet = false;
+    if (
+      opts.dropLabelLines &&
+      !sawMarker &&
+      open.items.length === 0 &&
+      LABEL_LINE_RE.test(s.text)
+    ) {
+      continue;
+    }
+    open.items.push(s.text);
   }
   return blocks;
 }

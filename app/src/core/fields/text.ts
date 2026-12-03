@@ -85,3 +85,9 @@ export function bulletItems(lines: Line[], joinPlain = false): Item[] {
 export function squash(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
+
+/** ", City, ST" at the end of a name ("Acme Ltd, Chicago, IL"): the name and the location. */
+export function splitTrailingLocation(text: string): [string, string | null] {
+  const m = /^(.*\S)\s*,\s*(\p{Lu}[\p{L}.' -]*,\s*\p{Lu}{2})$/u.exec(text);
+  return m ? [m[1] as string, m[2] as string] : [text, null];
+}

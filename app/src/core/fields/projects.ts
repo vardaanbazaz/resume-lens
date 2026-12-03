@@ -13,11 +13,9 @@ import {
   boldRunLength,
   geometryOf,
   groupEntries,
-  headerParts,
   isCompanionLine,
   isHeaderLine,
   leftText,
-  PART_SEP_RE,
   rightSegment,
   type SectionGeometry,
 } from "./entries";
@@ -36,6 +34,8 @@ function depth(text: string): number {
   return d;
 }
 
+const TITLE_SEP_RE = /\s*\|\s*/;
+
 /** Title (leading bold run, brackets kept balanced) and the rest of the left text. */
 function splitTitle(line: Line, geo: SectionGeometry): [string, string] {
   const left = leftText(line, geo);
@@ -45,7 +45,8 @@ function splitTitle(line: Line, geo: SectionGeometry): [string, string] {
   const leftWords = right ? words.filter((w: Word) => w.x1 <= right.x0) : words;
   let n = Math.min(run, leftWords.length);
   if (n === 0) {
-    const [first, ...rest] = headerParts(left);
+    // Only "|" separates a title from its technologies without a change of style.
+    const [first, ...rest] = splitTopLevel(left, TITLE_SEP_RE).map(trimSeparators);
     return [first ?? "", rest.join(" | ")];
   }
   while (
@@ -68,7 +69,7 @@ function splitTitle(line: Line, geo: SectionGeometry): [string, string] {
     .map((w) => w.text)
     .join(" ");
   // A wholly bold "Title | Tech" line: split at the first separator.
-  const parts = splitTopLevel(title, PART_SEP_RE);
+  const parts = splitTopLevel(title, TITLE_SEP_RE);
   if (parts.length > 1) {
     title = parts[0] as string;
     rest = `${parts.slice(1).join(", ")} ${rest}`;
@@ -103,6 +104,14 @@ export function buildProjectEntry(lines: Line[], geo: SectionGeometry): ProjectE
     return true;
   };
   lines.forEach((line, i) => {
+    const first = line.segments[0];
+    if (i === 0 && lines.length === 1 && line.segments.length >= 3 && !isHeaderLine(line, geo)) {
+      // A row of a table of one-line projects: title | technologies | description.
+      e.title = squash(first?.text ?? "") || null;
+      tech.push(techText(line.segments[1]?.text ?? ""));
+      e.bullets = line.segments.slice(2).map((s) => s.text);
+      return;
+    }
     const right = rightSegment(line, geo);
     if (right && !setDate(right.text)) tech.push(techText(right.text));
     if (i === 0) {
@@ -130,7 +139,7 @@ export function extractProjects(lines: Line[]): ProjectEntry[] {
     isCompanionLine(line, g) || TECH_LABEL_RE.test(line.text.trim());
   return groupEntries(lines, geo, { isCompanion }).map((block) => {
     const e = buildProjectEntry(block.header, geo);
-    e.bullets = block.items;
+    e.bullets = [...e.bullets, ...block.items];
     return e;
   });
 }

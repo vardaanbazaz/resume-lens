@@ -58,10 +58,26 @@ export interface DateMatch {
   length: number;
 }
 
+/** Up to three words, a dash, "Present": a range whose start is not a numeric date. */
+const OPEN_RANGE_RE = new RegExp(
+  `^(?:\\p{L}+\\s+){0,2}\\p{L}+\\s*(?:–|—|-)\\s*(${PRESENT})$`,
+  "iu",
+);
+
 /** First date range in `text`, or null. */
 export function parseDateRange(text: string): DateMatch | null {
   const m = RANGE_RE.exec(text);
-  if (!m) return null;
+  if (!m) {
+    const open = OPEN_RANGE_RE.exec(text.trim());
+    if (!open) return null;
+    return {
+      start: null,
+      end: "present",
+      raw: text.trim(),
+      index: text.indexOf(text.trim()),
+      length: text.trim().length,
+    };
+  }
   return {
     start: normalizeDate(m[1] ?? ""),
     end: normalizeDate(m[2] ?? ""),

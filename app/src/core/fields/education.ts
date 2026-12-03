@@ -19,12 +19,12 @@ import {
   rightSegment,
   type SectionGeometry,
 } from "./entries";
-import { splitTopLevel, squash, stripBullet, trimSeparators } from "./text";
+import { splitTopLevel, splitTrailingLocation, squash, stripBullet, trimSeparators } from "./text";
 
 const DEGREE_RE =
-  /\b(?:b\.?\s?tech|m\.?\s?tech|b\.?\s?e\.?(?=\s|$|,)|m\.?\s?e\.?(?=\s|$|,)|b\.?\s?sc|m\.?\s?sc|b\.?\s?com|m\.?\s?com|b\.?\s?a\.?(?=\s|$|,)|m\.?\s?a\.?(?=\s|$|,)|b\.?\s?s\.?(?=\s|$|,)|m\.?\s?s\.?(?=\s|$|,)|bba|mba|bca|mca|ph\.?\s?d|bachelor(?:'s)?|master(?:'s)?|doctorate|diploma|associate(?:'s)?\s+degree|higher\s+secondary|senior\s+secondary|secondary\s+school\s+certificate|class\s+(?:x|xii|10|12)\b|(?:10|12)th\b|hsc\b|ssc\b|a-levels?|gcse|cbse|icse)/i;
+  /\b(?:b\.?\s?tech|m\.?\s?tech|b\.?\s?e\.?(?=\s|$|,)|m\.?\s?e\.?(?=\s|$|,)|b\.?\s?sc|m\.?\s?sc|b\.?\s?com|m\.?\s?com|b\.?\s?a\.?(?=\s|$|,)|m\.?\s?a\.?(?=\s|$|,)|b\.?\s?f\.?\s?a\.?(?=\s|$|,)|m\.?\s?f\.?\s?a\.?(?=\s|$|,)|b\.?\s?arch|m\.?\s?arch|b\.?\s?des|m\.?\s?des|b\.?\s?ed\.?(?=\s|$|,)|llb|llm|b\.?\s?asc|m\.?\s?asc|b\.?\s?s\.?(?=\s|$|,)|m\.?\s?s\.?(?=\s|$|,)|bba|mba|bca|mca|ph\.?\s?d|bachelor(?:'s)?|master(?:'s)?|doctorate|diploma|associate(?:'s)?\s+degree|higher\s+secondary|senior\s+secondary|secondary\s+school\s+certificate|class\s+(?:x|xii|10|12)\b|(?:10|12)th\b|hsc\b|ssc\b|a-levels?|gcse|cbse|icse)/i;
 const INSTITUTION_RE =
-  /\b(?:university|college|institute|school|academy|polytechnic|iit|nit|iiit|bits|vidyalaya|universit[àä]t)\b/i;
+  /\b(?:university|college|institute|institution|school|academy|polytechnic|iit|nit|iiit|bits|vidyalaya|universit[àä]t)\b/i;
 const SCORE_RE =
   /\b(c?gpa|cpi|sgpa|grade|percentage|score|marks|aggregate)\s*[:-]?\s*(\d+(?:\.\d+)?)\s*(?:(\/)\s*(\d+(?:\.\d+)?)|(%))?|(\d+(?:\.\d+)?)\s*\/\s*(10|4|5)(?:\.0+)?\b(?:\s*c?gpa)?|(\d{2}(?:\.\d+)?)\s*%/i;
 
@@ -115,7 +115,7 @@ function readLine(line: Line, geo: SectionGeometry): Piece {
       p.start ??= range.start;
       p.end ??= range.end;
       t = withoutMatch(t, range);
-    } else if (single && /[a-z]/i.test(single.raw)) {
+    } else if (single && /[a-z]|^\d{1,2}\s*[/.]/i.test(single.raw)) {
       // "Completed July 2026", "Expected May 2027": an end date; the wording is kept as a note.
       p.end ??= single.end;
       if (isRight) {
@@ -136,7 +136,14 @@ function readLine(line: Line, geo: SectionGeometry): Piece {
     else texts.push(t);
   }
   const parts = texts.flatMap((t) => {
-    const ps = headerParts(t);
+    // "University of X – UM": a short upper-case acronym after a dash belongs to the name.
+    const ps = headerParts(t).reduce<string[]>((acc, x) => {
+      const last = acc[acc.length - 1];
+      if (last !== undefined && /^[A-Z]{2,6}$/.test(x) && INSTITUTION_RE.test(last)) {
+        acc[acc.length - 1] = `${last} – ${x}`;
+      } else acc.push(x);
+      return acc;
+    }, []);
     // "B.Tech, Example University": split on a comma when the sides classify differently.
     return ps.flatMap((x) => {
       const pieces = splitTopLevel(x, /\s*,\s*/);
@@ -152,8 +159,11 @@ function readLine(line: Line, geo: SectionGeometry): Piece {
   });
   const styles = partStyles(line, parts);
   parts.forEach((text, i) => {
-    if (INSTITUTION_RE.test(text) && p.institution === null) p.institution = text;
-    else if (DEGREE_RE.test(text) && p.degree === null) p.degree = text;
+    if (INSTITUTION_RE.test(text) && p.institution === null) {
+      const [name, loc] = splitTrailingLocation(text);
+      p.institution = name;
+      if (loc !== null) p.notes.push(loc);
+    } else if (DEGREE_RE.test(text) && p.degree === null) p.degree = text;
     else if (styles[i] === "bold" && p.unknownBold === null) p.unknownBold = text;
     else if (styles[i] === "italic" && p.unknownItalic === null) p.unknownItalic = text;
     else p.notes.push(text);
@@ -166,6 +176,8 @@ export function extractEducation(lines: Line[]): EducationEntry[] {
   const out: EducationEntry[] = [];
   let cur: EducationEntry | null = null;
   let lastWasBullet = false;
+  /** The current entry's degree came from a line that also named the institution. */
+  let degreeCombined = false;
   for (const line of lines) {
     const s = stripBullet(line.text);
     if (s.text === "") continue;
@@ -193,12 +205,14 @@ export function extractEducation(lines: Line[]): EducationEntry[] {
     const conflict =
       cur !== null &&
       ((p.institution !== null && cur.institution !== null) ||
-        (p.degree !== null && cur.degree !== null) ||
+        (p.degree !== null && cur.degree !== null && !degreeCombined) ||
         (header && p.unknownBold !== null && cur.institution !== null && p.degree === null));
     if (cur === null || conflict) {
       cur = emptyEntry();
       out.push(cur);
+      degreeCombined = false;
     }
+    if (cur.degree === null && p.degree !== null && p.institution !== null) degreeCombined = true;
     cur.institution ??= p.institution ?? (header ? p.unknownBold : null);
     if (p.degree !== null && cur.degree === null) {
       const [degree, field] = splitDegree(p.degree);

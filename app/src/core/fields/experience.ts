@@ -33,7 +33,7 @@ import {
   type Style,
   type Vote,
 } from "./entries";
-import { splitTopLevel, trimSeparators } from "./text";
+import { splitTopLevel, splitTrailingLocation, trimSeparators } from "./text";
 
 interface Candidate {
   text: string;
@@ -94,7 +94,9 @@ function readHeader(lines: Line[], geo: SectionGeometry): HeaderInfo {
       }
     }
     const styles = partStyles(line, parts);
-    parts.forEach((text, j) => {
+    parts.forEach((part, j) => {
+      const [text, loc] = splitTrailingLocation(part);
+      if (loc !== null && !info.locations.has(i)) info.locations.set(i, loc);
       info.candidates.push({ text, line: i, style: styles[j] ?? "plain" });
     });
   });
@@ -209,7 +211,7 @@ export function buildExperienceEntry(lines: Line[], geo: SectionGeometry): Exper
 
 export function extractExperience(lines: Line[]): ExperienceEntry[] {
   const geo = geometryOf(lines);
-  const opts: GroupOptions = { subHeaders: true };
+  const opts: GroupOptions = { subHeaders: true, dropLabelLines: true };
   const out: ExperienceEntry[] = [];
   for (const block of groupEntries(lines, geo, opts)) {
     const e = buildExperienceEntry(block.header, geo);
