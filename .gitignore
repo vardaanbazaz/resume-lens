@@ -40,3 +40,6 @@ uploads/
 eval/private/
 eval/templates-src/
 eval/local-only/
+
+# generated eval corpus (tools/gen_resumes.py is the committed artifact)
+eval/generated/
