@@ -5,6 +5,7 @@ The labelled evaluation corpus and its results. The scorer lives in `app/eval/`.
 ```
 cd app
 npm run eval                                        # score every case, write eval/results/latest.*
+npm run eval -- --dev-only                          # dev cases only: no test numbers, writes nothing
 npm run eval:init -- <file.pdf> <id> --private      # DRAFT case in eval/private/<id>/
 npm run eval:init -- <file.pdf> <id>                # DRAFT case in eval/corpus/<id>/ (committed!)
 ```

@@ -1,5 +1,5 @@
 /**
- * `npm run eval`: scores the parser against eval/corpus/ (committed), eval/local-only/ and
+ * `npm run eval` (`-- --dev-only` scores dev cases only and writes nothing): scores the parser against eval/corpus/ (committed), eval/local-only/ and
  * eval/private/ (both gitignored, scored when present). Writes eval/results/latest.json and
  * eval/results/latest.md and prints a short summary.
  *
@@ -17,6 +17,7 @@ import {
   type EvaluatedCase,
   evaluateCase,
   LOCAL_DIR,
+  type LoadedCase,
   loadCases,
   PRIVATE_DIR,
   RESULTS_DIR,
@@ -47,16 +48,44 @@ function fmt(m: MetricSummary | undefined): string {
   return m ? `${m.score.toFixed(3)} (n=${m.n})` : "–";
 }
 
+/**
+ * `--dev-only`: score only dev cases (corpus, local, private), print their metrics and failing
+ * field names, and write nothing. Test cases are never parsed, so no test numbers can leak.
+ */
+async function devOnlySummary(cases: LoadedCase[]): Promise<string[]> {
+  const out: string[] = [];
+  const evaluated: EvaluatedCase[] = [];
+  for (const c of cases.filter((x) => x.meta.split === "dev"))
+    evaluated.push(await evaluateCase(c));
+  for (const root of ["corpus", "local", "private"] as const) {
+    const group = evaluated.filter((c) => c.root === root);
+    if (!group.length) continue;
+    const metrics = aggregate(group.map((c) => c.score));
+    const below = Object.entries(metrics).filter(([, m]) => m.score < 1);
+    out.push(
+      `${root}.dev: ${group.length} cases, ${Object.keys(metrics).length} metrics, ${below.length} below 1.0`,
+    );
+    for (const [k, m] of below) out.push(`  ${k}: ${fmt(m)}`);
+  }
+  for (const c of evaluated) {
+    const f = failures(c.score);
+    if (f.length || c.error) out.push(`fail ${c.root}/${c.id}: ${c.error ?? f.join(", ")}`);
+  }
+  out.push("dev only: test cases not scored, nothing written to eval/results/");
+  return out;
+}
+
 /** Score every case, write the public result files and return the terminal summary lines. */
-export async function runEval(dirs: EvalDirs): Promise<string[]> {
+export async function runEval(dirs: EvalDirs, opts: { devOnly?: boolean } = {}): Promise<string[]> {
   const loaded = [
     await loadCases(dirs.corpus, "corpus"),
     await loadCases(dirs.local, "local"),
     await loadCases(dirs.private, "private"),
   ];
+  const skipped = loaded.flatMap((l) => l.skipped);
+  if (opts.devOnly) return devOnlySummary(loaded.flatMap((l) => l.cases));
   const evaluated: EvaluatedCase[] = [];
   for (const c of loaded.flatMap((l) => l.cases)) evaluated.push(await evaluateCase(c));
-  const skipped = loaded.flatMap((l) => l.skipped);
 
   const publicCases = evaluated.filter((c) => c.root !== "private");
   const privateCases = evaluated.filter((c) => c.root === "private");
@@ -179,11 +208,9 @@ export async function runEval(dirs: EvalDirs): Promise<string[]> {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   console.log = (...args: unknown[]) => console.error(...args);
-  const out = await runEval({
-    corpus: CORPUS_DIR,
-    local: LOCAL_DIR,
-    private: PRIVATE_DIR,
-    results: RESULTS_DIR,
-  });
+  const out = await runEval(
+    { corpus: CORPUS_DIR, local: LOCAL_DIR, private: PRIVATE_DIR, results: RESULTS_DIR },
+    { devOnly: process.argv.includes("--dev-only") },
+  );
   process.stdout.write(`${out.join("\n")}\n`);
 }

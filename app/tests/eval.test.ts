@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -224,6 +225,27 @@ describe("case validation", () => {
   });
 });
 
+describe("--dev-only", () => {
+  it("scores only dev cases and writes nothing", async () => {
+    const tmp = await mkdtemp(join(tmpdir(), "rl-eval-"));
+    try {
+      const dirs = {
+        corpus: CORPUS_DIR,
+        local: join(tmp, "none"),
+        private: join(tmp, "none2"),
+        results: join(tmp, "results"),
+      };
+      const out = (await runEval(dirs, { devOnly: true })).join("\n");
+      expect(out).toContain("corpus.dev:");
+      expect(out).not.toContain("corpus.test");
+      expect(out).toContain("dev only");
+      expect(existsSync(dirs.results)).toBe(false);
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("private cases", () => {
   it("never appear in the result files, only in the terminal summary", async () => {
     const tmp = await mkdtemp(join(tmpdir(), "rl-eval-"));
@@ -297,8 +319,11 @@ describe("seeded corpus", () => {
     expect(skipped).toEqual([]);
     expect(cases.map((c) => c.meta.id).sort()).toEqual([
       "aligned",
+      "centred_headings",
       "dense",
+      "header_page",
       "links",
+      "plain_entries",
       "single_column",
       "swapped",
       "table",
