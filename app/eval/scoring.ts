@@ -55,6 +55,72 @@ export interface Meta {
   draft?: boolean;
 }
 
+// Allowed keys, typed against the interfaces above so a new field cannot be forgotten here.
+const keys = <T>(o: Record<keyof T, 1>): Set<string> => new Set(Object.keys(o));
+const GOLD_KEYS = keys<Gold>({
+  name: 1,
+  email: 1,
+  phone: 1,
+  links: 1,
+  skills: 1,
+  experience: 1,
+  projects: 1,
+  education: 1,
+  sectionKinds: 1,
+});
+const ENTRY_KEYS: Record<"experience" | "projects" | "education" | "links", Set<string>> = {
+  experience: keys<GoldExperience>({ title: 1, organization: 1, start: 1, end: 1, bulletCount: 1 }),
+  projects: keys<GoldProject>({ title: 1, technologies: 1, bulletCount: 1 }),
+  education: keys<GoldEducation>({ institution: 1, degree: 1, field: 1, start: 1, end: 1 }),
+  links: new Set(["kind"]),
+};
+const META_KEYS = keys<Meta>({
+  id: 1,
+  split: 1,
+  source: 1,
+  generator: 1,
+  template: 1,
+  licence: 1,
+  attribution: 1,
+  redistributable: 1,
+  notes: 1,
+  draft: 1,
+});
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * Why a case's meta.json / gold.json cannot be scored, or null when they are valid. Unknown keys
+ * are errors (a typo such as "titel" would otherwise silently go unscored); the message names
+ * the key.
+ */
+export function validateCase(folder: string, meta: unknown, gold: unknown): string | null {
+  if (!isObject(meta)) return "meta.json: not an object";
+  if (!isObject(gold)) return "gold.json: not an object";
+  for (const k of Object.keys(meta)) {
+    if (!META_KEYS.has(k)) return `meta.json: unknown key "${k}"`;
+  }
+  if (meta.id !== folder) return `meta.json: "id" must equal the folder name "${folder}"`;
+  if (meta.split !== "dev" && meta.split !== "test")
+    return 'meta.json: "split" must be dev or test';
+  for (const k of Object.keys(gold)) {
+    if (!GOLD_KEYS.has(k)) return `gold.json: unknown key "${k}"`;
+  }
+  for (const section of ["experience", "projects", "education", "links"] as const) {
+    const list = gold[section];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) return `gold.json: "${section}" must be an array`;
+    for (const [i, entry] of list.entries()) {
+      if (!isObject(entry)) return `gold.json: ${section}[${i}] must be an object`;
+      for (const k of Object.keys(entry)) {
+        if (!ENTRY_KEYS[section].has(k)) return `gold.json: unknown key "${section}[${i}].${k}"`;
+      }
+    }
+  }
+  return null;
+}
+
 /** One scored observation: `value` is 1 for a pass, 0 for a fail, or an F1 in between. */
 export interface Observation {
   /** Aggregation key, e.g. "experience.title". */

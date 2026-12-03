@@ -1,92 +1,114 @@
 /**
- * `npm run eval`: scores the parser against eval/corpus/ (and eval/private/ when present).
- * Writes eval/results/latest.json and eval/results/latest.md and prints a short summary.
+ * `npm run eval`: scores the parser against eval/corpus/ (committed), eval/local-only/ and
+ * eval/private/ (both gitignored, scored when present). Writes eval/results/latest.json and
+ * eval/results/latest.md and prints a short summary.
  *
- * Privacy: private cases appear in the result files only as aggregate numbers. The terminal
- * shows a private case only as its id with failing field names, never resume content.
- * pdf.js prints its own warnings with console.log, so console.log is pointed at stderr first.
+ * Privacy: private cases never reach eval/results/, not even as aggregates. Their aggregates and
+ * failing field names are printed to the terminal only, never resume content. pdf.js prints its
+ * own warnings with console.log, so console.log is pointed at stderr when run as a script.
  */
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { PARSER_VERSION } from "../src/core/models";
 import {
   CORPUS_DIR,
   type EvaluatedCase,
   evaluateCase,
+  LOCAL_DIR,
   loadCases,
   PRIVATE_DIR,
   RESULTS_DIR,
+  type Root,
 } from "./corpus";
 import { aggregate, failures, type MetricSummary } from "./scoring";
 
-console.log = (...args: unknown[]) => console.error(...args);
-
 const CAVEAT =
-  "The corpus is small and synthetic; these numbers describe these cases only and are not a " +
-  "claim about how the parser generalises to real resumes.";
+  "The corpus is small and synthetic or placeholder-only; these numbers describe these cases " +
+  "only and are not a claim about how the parser generalises to real resumes.";
 
-const GROUPS = ["dev", "test", "private"] as const;
-type Group = (typeof GROUPS)[number];
+/** Columns written to eval/results/. Private cases are deliberately not among them. */
+const COLUMNS = [
+  { key: "corpus.dev", root: "corpus", split: "dev" },
+  { key: "corpus.test", root: "corpus", split: "test" },
+  { key: "local.dev", root: "local", split: "dev" },
+  { key: "local.test", root: "local", split: "test" },
+] as const;
 
-const groupOf = (c: EvaluatedCase): Group => (c.private ? "private" : c.split);
+export interface EvalDirs {
+  corpus: string;
+  local: string;
+  private: string;
+  results: string;
+}
 
 function fmt(m: MetricSummary | undefined): string {
   return m ? `${m.score.toFixed(3)} (n=${m.n})` : "–";
 }
 
-async function main(): Promise<number> {
-  const pub = await loadCases(CORPUS_DIR, false);
-  const priv = await loadCases(PRIVATE_DIR, true);
+/** Score every case, write the public result files and return the terminal summary lines. */
+export async function runEval(dirs: EvalDirs): Promise<string[]> {
+  const loaded = [
+    await loadCases(dirs.corpus, "corpus"),
+    await loadCases(dirs.local, "local"),
+    await loadCases(dirs.private, "private"),
+  ];
   const evaluated: EvaluatedCase[] = [];
-  for (const c of [...pub.cases, ...priv.cases]) evaluated.push(await evaluateCase(c));
+  for (const c of loaded.flatMap((l) => l.cases)) evaluated.push(await evaluateCase(c));
+  const skipped = loaded.flatMap((l) => l.skipped);
 
-  const byGroup = Object.fromEntries(
-    GROUPS.map((g) => [g, evaluated.filter((c) => groupOf(c) === g)]),
-  ) as Record<Group, EvaluatedCase[]>;
-  const metrics = Object.fromEntries(
-    GROUPS.map((g) => [g, aggregate(byGroup[g].map((c) => c.score))]),
-  ) as Record<Group, Record<string, MetricSummary>>;
-  const metricNames = [...new Set(GROUPS.flatMap((g) => Object.keys(metrics[g])))];
-  const publicCases = evaluated.filter((c) => !c.private);
-  const skipped = [...pub.skipped, ...priv.skipped];
+  const publicCases = evaluated.filter((c) => c.root !== "private");
+  const privateCases = evaluated.filter((c) => c.root === "private");
+  const inColumn = (root: Root, split: string) =>
+    publicCases.filter((c) => c.root === root && c.split === split);
+  const cols = COLUMNS.map((col) => {
+    const cases = inColumn(col.root, col.split);
+    return { ...col, cases, metrics: aggregate(cases.map((c) => c.score)) };
+  });
+  const metricNames = [...new Set(cols.flatMap((c) => Object.keys(c.metrics)))];
+  const publicSkipped = skipped.filter((s) => s.root !== "private");
 
   const json = {
     parserVersion: PARSER_VERSION,
     note: CAVEAT,
     groups: Object.fromEntries(
-      GROUPS.map((g) => [g, { cases: byGroup[g].length, metrics: metrics[g] }]),
+      cols.map((c) => [c.key, { cases: c.cases.length, metrics: c.metrics }]),
     ),
     cases: publicCases.map((c) => ({
       id: c.id,
+      root: c.root,
       split: c.split,
       error: c.error,
       failures: failures(c.score),
       countErrors: c.score.countErrors,
       warnings: c.warnings,
     })),
-    skipped: {
-      draft: skipped.filter((s) => s.reason === "draft").length,
-      invalid: skipped.filter((s) => s.reason === "invalid").length,
-    },
+    skipped: publicSkipped.map((s) => ({
+      id: s.id,
+      root: s.root,
+      reason: s.reason,
+      error: s.error,
+    })),
   };
 
   const md: string[] = [
     "# Evaluation results",
     "",
-    `Parser version \`${PARSER_VERSION}\`. Cases: dev ${byGroup.dev.length}, test ${byGroup.test.length}, private ${byGroup.private.length}.`,
+    `Parser version \`${PARSER_VERSION}\`. Cases: ${cols.map((c) => `${c.key} ${c.cases.length}`).join(", ")}.`,
     "",
     `> ${CAVEAT}`,
+    "",
+    "`corpus` is the committed synthetic corpus; `local` is the gitignored eval/local-only/",
+    "template corpus (see eval/LOCAL_CORPUS.md), absent in other clones. Private cases are never",
+    "reported here.",
     "",
     "Scores are means over the n scored observations: 1/0 for exact fields and counts, set F1 for",
     "link kinds, skills, section kinds and project technologies.",
     "",
-    "| metric | dev | test | private |",
-    "|---|---|---|---|",
-    ...metricNames.map(
-      (m) =>
-        `| ${m} | ${fmt(metrics.dev[m])} | ${fmt(metrics.test[m])} | ${fmt(metrics.private[m])} |`,
-    ),
+    `| metric | ${cols.map((c) => c.key).join(" | ")} |`,
+    `|---|${cols.map(() => "---").join("|")}|`,
+    ...metricNames.map((m) => `| ${m} | ${cols.map((c) => fmt(c.metrics[m])).join(" | ")} |`),
     "",
     "## Failures per case (field names only)",
     "",
@@ -102,46 +124,66 @@ async function main(): Promise<number> {
       ...counts,
     ];
     md.push(
-      `- \`${c.id}\` (${c.split}): ${parts.length ? parts.join("; ") : "all scored fields pass"}`,
+      `- \`${c.id}\` (${c.root}, ${c.split}): ${parts.length ? parts.join("; ") : "all scored fields pass"}`,
     );
     md.push(
       `  - warnings: ${c.warnings.length ? c.warnings.map((w) => `\`${w}\``).join(", ") : "none"}`,
     );
   }
-  if (json.skipped.draft || json.skipped.invalid) {
-    md.push("", `Skipped: ${json.skipped.draft} draft, ${json.skipped.invalid} invalid.`);
+  if (publicSkipped.length) {
+    md.push("", "## Skipped", "");
+    for (const s of publicSkipped) md.push(`- \`${s.id}\` (${s.root}): ${s.error ?? "draft"}`);
   }
 
-  await mkdir(RESULTS_DIR, { recursive: true });
-  await writeFile(join(RESULTS_DIR, "latest.json"), `${JSON.stringify(json, null, 2)}\n`);
-  await writeFile(join(RESULTS_DIR, "latest.md"), `${md.join("\n")}\n`);
+  await mkdir(dirs.results, { recursive: true });
+  await writeFile(join(dirs.results, "latest.json"), `${JSON.stringify(json, null, 2)}\n`);
+  await writeFile(join(dirs.results, "latest.md"), `${md.join("\n")}\n`);
 
   const out: string[] = [];
-  for (const g of GROUPS) {
-    if (!byGroup[g].length) continue;
-    const below = Object.entries(metrics[g]).filter(([, m]) => m.score < 1);
+  const summarise = (label: string, cases: EvaluatedCase[]): void => {
+    if (!cases.length) return;
+    const metrics = aggregate(cases.map((c) => c.score));
+    const below = Object.entries(metrics).filter(([, m]) => m.score < 1);
     out.push(
-      `${g}: ${byGroup[g].length} cases, ${Object.keys(metrics[g]).length} metrics, ${below.length} below 1.0`,
+      `${label}: ${cases.length} cases, ${Object.keys(metrics).length} metrics, ${below.length} below 1.0`,
     );
     for (const [k, m] of below) out.push(`  ${k}: ${fmt(m)}`);
-  }
-  // Terminal only: private cases by id and failing field names, never content.
+  };
+  for (const c of cols) summarise(c.key, c.cases);
+  // Terminal only: private aggregates, never written to eval/results/.
+  summarise(
+    "private.dev",
+    privateCases.filter((c) => c.split === "dev"),
+  );
+  summarise(
+    "private.test",
+    privateCases.filter((c) => c.split === "test"),
+  );
+  // Case ids and failing field names only, never content.
   for (const c of evaluated) {
     const f = failures(c.score);
-    const id = c.private ? `private/${c.id}` : c.id;
-    if (f.length || c.error) out.push(`fail ${id} (${c.split}): ${c.error ?? f.join(", ")}`);
+    if (f.length || c.error) {
+      out.push(`fail ${c.root}/${c.id} (${c.split}): ${c.error ?? f.join(", ")}`);
+    }
   }
   for (const s of skipped) {
-    const where = s.private ? "private" : "corpus";
     out.push(
       s.reason === "draft"
-        ? `skipped draft ${where}/${s.id}: hand-check gold.json, then remove "draft" from meta.json`
-        : `skipped invalid ${where}/${s.id}: needs resume.pdf, gold.json and meta.json with matching id and split dev|test`,
+        ? `skipped draft ${s.root}/${s.id}: hand-check gold.json, then remove "draft" from meta.json`
+        : `skipped invalid ${s.root}/${s.id}: ${s.error}`,
     );
   }
   out.push(CAVEAT, "wrote eval/results/latest.json and eval/results/latest.md");
-  process.stdout.write(`${out.join("\n")}\n`);
-  return 0;
+  return out;
 }
 
-process.exitCode = await main();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  console.log = (...args: unknown[]) => console.error(...args);
+  const out = await runEval({
+    corpus: CORPUS_DIR,
+    local: LOCAL_DIR,
+    private: PRIVATE_DIR,
+    results: RESULTS_DIR,
+  });
+  process.stdout.write(`${out.join("\n")}\n`);
+}

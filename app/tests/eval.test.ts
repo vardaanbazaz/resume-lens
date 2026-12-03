@@ -1,8 +1,9 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CORPUS_DIR, evaluateCase, loadCases, REPO_ROOT } from "../eval/corpus";
+import { CORPUS_DIR, evaluateCase, LOCAL_DIR, loadCases, REPO_ROOT } from "../eval/corpus";
+import { runEval } from "../eval/score";
 import {
   type CaseScore,
   draftGold,
@@ -13,6 +14,7 @@ import {
   normalizeText,
   scoreCase,
   setF1,
+  validateCase,
 } from "../eval/scoring";
 import type { ParsedDocument, ResumeFields } from "../src/core/models";
 
@@ -152,19 +154,131 @@ describe("corpus loading", () => {
         JSON.stringify({ id: "d", split: "dev", draft: true }),
       );
       await mkdir(join(root, "bad"));
+      await writeFile(join(root, "bad", "resume.pdf"), "");
       await writeFile(join(root, "bad", "gold.json"), "{}");
       await writeFile(
         join(root, "bad", "meta.json"),
         JSON.stringify({ id: "bad", split: "train" }),
       );
-      const { cases, skipped } = await loadCases(root, true);
+      const { cases, skipped } = await loadCases(root, "private");
       expect(cases).toEqual([]);
       expect(skipped).toEqual([
-        { id: "bad", private: true, reason: "invalid" },
-        { id: "d", private: true, reason: "draft" },
+        {
+          id: "bad",
+          root: "private",
+          reason: "invalid",
+          error: 'meta.json: "split" must be dev or test',
+        },
+        { id: "d", root: "private", reason: "draft", error: null },
       ]);
     } finally {
       await rm(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("case validation", () => {
+  const meta = { id: "c", split: "dev", source: "synthetic", licence: "x", attribution: "x" };
+
+  it("accepts a valid case", () => {
+    expect(validateCase("c", meta, { name: "A", experience: [{ title: "T" }] })).toBeNull();
+  });
+
+  it("names an unknown top-level gold key", () => {
+    expect(validateCase("c", meta, { nmae: "A" })).toBe('gold.json: unknown key "nmae"');
+  });
+
+  it("names an unknown key inside an entry", () => {
+    expect(validateCase("c", meta, { experience: [{ title: "T" }, { titel: "T" }] })).toBe(
+      'gold.json: unknown key "experience[1].titel"',
+    );
+    expect(validateCase("c", meta, { links: [{ kind: "github", url: "x" }] })).toBe(
+      'gold.json: unknown key "links[0].url"',
+    );
+  });
+
+  it("names an unknown meta key", () => {
+    expect(validateCase("c", { ...meta, licnse: "x" }, {})).toBe('meta.json: unknown key "licnse"');
+  });
+
+  it("skips and reports an invalid case instead of scoring it", async () => {
+    const root = await mkdtemp(join(tmpdir(), "rl-eval-"));
+    try {
+      await mkdir(join(root, "c"));
+      await writeFile(join(root, "c", "resume.pdf"), "");
+      await writeFile(join(root, "c", "gold.json"), JSON.stringify({ projects: [{ tech: [] }] }));
+      await writeFile(join(root, "c", "meta.json"), JSON.stringify(meta));
+      const { cases, skipped } = await loadCases(root, "local");
+      expect(cases).toEqual([]);
+      expect(skipped).toEqual([
+        {
+          id: "c",
+          root: "local",
+          reason: "invalid",
+          error: 'gold.json: unknown key "projects[0].tech"',
+        },
+      ]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("private cases", () => {
+  it("never appear in the result files, only in the terminal summary", async () => {
+    const tmp = await mkdtemp(join(tmpdir(), "rl-eval-"));
+    const id = "zz-private-marker-7f3a";
+    try {
+      const dirs = {
+        corpus: join(tmp, "corpus"),
+        local: join(tmp, "local"),
+        private: join(tmp, "private"),
+        results: join(tmp, "results"),
+      };
+      const dir = join(dirs.private, id);
+      await mkdir(dir, { recursive: true });
+      await writeFile(
+        join(dir, "resume.pdf"),
+        await readFile(join(CORPUS_DIR, "links", "resume.pdf")),
+      );
+      // A wrong name and email force failing fields, so there is something that could leak.
+      await writeFile(
+        join(dir, "gold.json"),
+        JSON.stringify({ name: "Zz Leak Probe", email: "zz.leak@probe.invalid", skills: [] }),
+      );
+      await writeFile(
+        join(dir, "meta.json"),
+        JSON.stringify({
+          id,
+          split: "dev",
+          source: "real",
+          licence: "none",
+          attribution: "none",
+          redistributable: false,
+        }),
+      );
+      const out = (await runEval(dirs)).join("\n");
+      expect(out).toContain("private.dev: 1 cases");
+      expect(out).toContain(`fail private/${id} (dev): name, email`);
+      const files = await readdir(dirs.results);
+      expect(files.sort()).toEqual(["latest.json", "latest.md"]);
+      for (const f of files) {
+        const text = await readFile(join(dirs.results, f), "utf8");
+        for (const leak of [id, "Zz Leak Probe", "zz.leak@probe.invalid", "private."]) {
+          expect(text).not.toContain(leak);
+        }
+      }
+      const json = JSON.parse(await readFile(join(dirs.results, "latest.json"), "utf8"));
+      expect(Object.keys(json.groups)).toEqual([
+        "corpus.dev",
+        "corpus.test",
+        "local.dev",
+        "local.test",
+      ]);
+      expect(json.cases).toEqual([]);
+      expect(json.skipped).toEqual([]);
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
     }
   });
 });
@@ -179,7 +293,7 @@ async function knownFailures(): Promise<Set<string>> {
 
 describe("seeded corpus", () => {
   it("has the expected cases, all non-draft and redistributable", async () => {
-    const { cases, skipped } = await loadCases(CORPUS_DIR, false);
+    const { cases, skipped } = await loadCases(CORPUS_DIR, "corpus");
     expect(skipped).toEqual([]);
     expect(cases.map((c) => c.meta.id).sort()).toEqual([
       "aligned",
@@ -196,9 +310,14 @@ describe("seeded corpus", () => {
     expect(cases.filter((c) => c.meta.split === "test").map((c) => c.meta.id)).toContain("swapped");
   });
 
-  it("dev cases score 1.0 except the failures listed in KNOWN_FAILURES.md", async () => {
-    const { cases } = await loadCases(CORPUS_DIR, false);
-    const dev = cases.filter((c) => c.meta.split === "dev");
+  it("dev cases on disk score 1.0 except the failures listed in KNOWN_FAILURES.md", async () => {
+    // eval/local-only/ is gitignored and absent in other clones: only cases present are compared,
+    // and KNOWN_FAILURES.md lines for absent cases are ignored.
+    const corpus = await loadCases(CORPUS_DIR, "corpus");
+    const local = await loadCases(LOCAL_DIR, "local");
+    expect(local.skipped).toEqual([]);
+    expect(local.cases.every((c) => !c.meta.redistributable)).toBe(true);
+    const dev = [...corpus.cases, ...local.cases].filter((c) => c.meta.split === "dev");
     const devIds = new Set(dev.map((c) => c.meta.id));
     const seen = new Set<string>();
     for (const c of dev) {
