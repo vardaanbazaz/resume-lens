@@ -8,7 +8,7 @@
 | Parse worker | `app/src/worker/parse.worker.ts` (`self.onmessage`) | created by `App` with `new Worker(new URL(...), { type: "module" })` |
 | Library | `app/src/core/parse.ts:parsePdf(bytes, pdfjs)` | bytes -> `ParsedDocument`; caller injects pdf.js |
 | CLI | `app/scripts/parse.ts:main` | `npm run parse -- <file.pdf> [--full]` (tsx, legacy pdf.js build, JSON summary on stdout; `--full` for the whole result) |
-| Eval scorer | `app/eval/score.ts:main` | `npm run eval` (scores `eval/corpus/` and the gitignored `eval/private/`; writes `eval/results/latest.json` and `latest.md`) |
+| Eval scorer | `app/eval/score.ts` (script guard -> `runEval`) | `npm run eval` (scores `eval/corpus/` and the gitignored `eval/local-only/` and `eval/private/`; writes `eval/results/latest.json` and `latest.md`) |
 | Eval draft | `app/eval/init.ts:main` | `npm run eval:init -- <file.pdf> <id> [--private]` (writes a draft case from parser output) |
 | Tests | `app/tests/*.test.ts` | `npx vitest run --no-file-parallelism` (fixtures in `app/tests/fixtures/`) |
 | Fixture generator | `tools/make_fixtures.py:main` | `uv run --project reference/python python tools/make_fixtures.py [name.pdf ...]` (only the named fixtures when names are given) |
@@ -30,16 +30,16 @@ No server, no background jobs.
 
 ## Evaluation
 
-`eval/score.ts:main` points `console.log` at stderr, then:
+`eval/score.ts` runs only when executed as a script (`import.meta.url` equals `process.argv[1]`, so tests can import it): it points `console.log` at stderr and calls `runEval({ corpus: CORPUS_DIR, local: LOCAL_DIR, private: PRIVATE_DIR, results: RESULTS_DIR })`, which:
 
-1. `eval/corpus.ts:loadCases(CORPUS_DIR, false)` and `loadCases(PRIVATE_DIR, true)`: one case per folder (`meta.json`, `gold.json`, `resume.pdf`). Drafts (`draft: true`) and malformed cases are returned as skipped. Paths come from `import.meta.url`, so the script works from any directory.
+1. `eval/corpus.ts:loadCases(dir, root)` for the roots `"corpus"`, `"local"` and `"private"`: one case per folder (`meta.json`, `gold.json`, `resume.pdf`). Drafts (`draft: true`) are skipped; `scoring.ts:validateCase` rejects unknown keys in `meta.json` / `gold.json` (top level and inside entries), a wrong `id` or `split`, and a missing PDF, and those cases are skipped as invalid with an error naming the key. A missing root (e.g. `eval/local-only/` in a fresh clone) yields no cases. Paths come from `import.meta.url`, so the script works from any directory.
 2. Per case, `eval/corpus.ts:evaluateCase`: reads the PDF into memory, calls `core/parse.ts:parsePdf` with the legacy pdf.js build (for private cases all `console` output is silenced during the parse), then `eval/scoring.ts:scoreCase(gold, doc)`. A `ParseError` is recorded and the case is scored against an empty result.
 3. `scoring.ts:scoreCase` -> `normalizeText` / `normalizePhone` (exact fields), `setF1` (link kinds, skills, section kinds without `header`), `matchEntries` (experience, projects, education: count, then per-field by order) -> `Observation[]` and `CountError[]`.
-4. `scoring.ts:aggregate` per group (dev, test, private) and `scoring.ts:failures` per case. `score.ts` writes `eval/results/latest.json` and `latest.md` (private cases as aggregates only) and prints a summary.
+4. `scoring.ts:aggregate` per column (`corpus.dev`, `corpus.test`, `local.dev`, `local.test`) and `scoring.ts:failures` per case. `runEval` writes `eval/results/latest.json` and `latest.md` from corpus and local cases only, then returns the terminal lines: the four columns, the private aggregates (`private.dev`, `private.test`), failing field names per case and skipped cases. Private cases never reach the result files.
 
 `eval/init.ts:main` checks its arguments and that the case does not exist, silences `console`, parses the PDF, and writes `resume.pdf`, `scoring.ts:draftGold(doc)` as `gold.json`, and `meta.json` with `draft: true`.
 
-`tests/eval.test.ts` unit-tests `scoring.ts` and `loadCases`, and runs `evaluateCase` on every dev case, comparing the failures with `eval/KNOWN_FAILURES.md`.
+`tests/eval.test.ts` unit-tests `scoring.ts`, `validateCase` and `loadCases`; runs `runEval` on temporary directories holding one private case and checks that nothing about it reaches the result files; and runs `evaluateCase` on every dev case present on disk in `eval/corpus/` and `eval/local-only/`, comparing the failures with `eval/KNOWN_FAILURES.md` (lines for absent cases are ignored).
 
 ## Core pipeline
 

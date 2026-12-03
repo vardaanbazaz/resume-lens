@@ -2,6 +2,28 @@
 
 Newest first.
 
+### 2026-12-03 — Labelling rules for placeholder templates
+- **Decision:** In `gold.json`, placeholder text is written as it appears when it could be a real value ("Your Name", "email@example.com") and omitted when it cannot ("Year", "MM YYYY", "xxx", masked numbers, "Your Degree and Course name"). Skills are every item of a `skills`-kind section, language and interest rows included, group labels excluded, comma lists split. Names exclude icons and post-nominal credentials. A titled section outside every kind is `other`; a heading outside the parser's vocabulary keeps the kind of its content. When a converter dropped bullet markers but each achievement is still its own line, each line is one bullet; unclear bullets are omitted.
+- **Why:** The templates are mostly placeholders, and the labels must be decided from the document before seeing parser output. Fixed rules keep 16 cases consistent and make the judgement calls visible.
+- **Alternatives considered:** Dropping placeholder-only templates (loses layout coverage); scoring placeholders like "Year" (rewards copying junk); excluding language rows from skills (inconsistent with templates whose only heading is "Skills").
+- **Tradeoff accepted:** Some fields are judgement calls (the Yuan name, Word line-as-bullet counts, omitted ambiguous organizations) and are recorded in each case's `meta.json` notes.
+- **Source:** made-now
+
+### 2026-12-03 — Local template corpus in gitignored eval/local-only/, reported as its own group
+- **Decision:** Sixteen public templates (five JobHire AI Word templates converted with LibreOffice, eleven Overleaf LaTeX templates) live in `eval/local-only/<id>/`, gitignored, with `redistributable: false`. They are scored as `local.dev` / `local.test` columns in `eval/results/latest.*`, with case ids and failing field names. `eval/LOCAL_CORPUS.md` (committed) describes them. The IIIT Guwahati, SLIET and NIT Warangal templates share a layout and are all in the test split. The dev-split regression test compares only cases present on disk.
+- **Why:** Real template layouts stress the parser far more than the synthetic fixtures, but redistributing the PDFs has not been cleared, and other clones must still pass the tests.
+- **Alternatives considered:** Committing the PDFs (licence terms unverified for these exact files); a separate results file for local cases (two places to read); keeping one layout family across splits (would leak that layout into dev).
+- **Tradeoff accepted:** The `local` numbers in the committed results cannot be reproduced without re-collecting the templates, and KNOWN_FAILURES.md lines for local cases are unchecked in other clones.
+- **Source:** made-now
+
+### 2026-12-03 — Private results only in the terminal; unknown keys make a case invalid
+- **Decision:** `eval/score.ts:runEval` writes `eval/results/` from corpus and local cases only; private aggregates and failing field names go to the terminal and nowhere else. The optional `eval/private/results/latest.json` is not written. `scoring.ts:validateCase` rejects unknown keys in `meta.json` and `gold.json` (top level and in entries), naming the key; invalid cases are skipped and listed. A test runs the scorer against a temporary private case and checks the result files.
+- **Why:** Even aggregates of a handful of private cases can reveal facts about one resume, and the result files are committed. A misspelt gold key used to be silently unscored.
+- **Alternatives considered:** Keeping private aggregates in the result files (previous behaviour); writing `eval/private/results/latest.json` (the loader would read `results/` as an invalid case folder, and the terminal already shows the numbers); warning on unknown keys instead of rejecting (easy to miss).
+- **Tradeoff accepted:** Private scores are not kept anywhere between runs. `score.ts` now exports `runEval` and runs only as a script, behind an `import.meta.url` guard.
+- **Supersedes:** the "private only as aggregates in the result files" part of "Scorer: per-field metrics with n, order-matched entries, no bootstrap".
+- **Source:** made-now
+
 ### 2026-11-30 — Dev-split regression test uses an exact known-failures list
 - **Decision:** `app/tests/eval.test.ts` scores every dev case and requires the set of failing (case, field) pairs to equal the dev lines of `eval/KNOWN_FAILURES.md` exactly (line format ``- `<case>` `<field>`: note``). Test-split cases are not part of the test.
 - **Why:** A plain "dev scores 1.0" test would either hide parser findings or go red forever. An exact match makes both a fix and a new regression visible, and keeps the list honest.
@@ -10,7 +32,7 @@ Newest first.
 - **Source:** made-now
 
 ### 2026-11-30 — Scorer: per-field metrics with n, order-matched entries, no bootstrap
-- **Decision:** `app/eval/scoring.ts` normalises text (case-fold, collapse whitespace, strip trailing `. , ; : ! ?`) and phones (digits plus a leading `+`). Name, email and phone are exact; link kinds, skills, section kinds and project technologies are set F1 (both empty = 1, one empty = 0). Entries are matched by order; when the counts differ, every gold field of that section fails and the count error is reported. Every metric is a mean with its n. The parser's untitled `header` section is never scored. Dev, test and private are reported separately; private only as aggregates in the result files.
+- **Decision:** `app/eval/scoring.ts` normalises text (case-fold, collapse whitespace, strip trailing `. , ; : ! ?`) and phones (digits plus a leading `+`). Name, email and phone are exact; link kinds, skills, section kinds and project technologies are set F1 (both empty = 1, one empty = 0). Entries are matched by order; when the counts differ, every gold field of that section fails and the count error is reported. Every metric is a mean with its n. The parser's untitled `header` section is never scored. Dev, test and private are reported separately; private only as aggregates in the result files (superseded by "Private results only in the terminal; unknown keys make a case invalid").
 - **Why:** The task asks for simple, explainable per-field numbers. With nine synthetic cases, confidence intervals would suggest precision the corpus does not have, so results carry n and an explicit "not a generalisation claim" line instead.
 - **Alternatives considered:** Best-match alignment of entries (Hungarian or greedy, hides count and order errors); fuzzy string similarity (hard to interpret, rewards near misses); bootstrap intervals (meaningless at this n).
 - **Tradeoff accepted:** One missing or extra entry fails every field of that section, including entries that were parsed correctly.
