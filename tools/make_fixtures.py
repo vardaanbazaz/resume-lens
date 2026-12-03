@@ -501,6 +501,173 @@ def swapped_pdf() -> bytes:
     return buf.getvalue()
 
 
+# --------------------------------------------------------------------------------------------
+# Phase 4 fixtures (generalisation): layouts without bold entry headers or styled headings
+# --------------------------------------------------------------------------------------------
+
+
+def _lines(c: canvas.Canvas, x: float, y: float, rows: list[tuple[float, str, str, float]]) -> float:
+    """Draw (gap_before, text, font, size) rows top-down from y; return the next y."""
+    for gap, text, font, size in rows:
+        y -= gap
+        c.setFont(font, size)
+        c.drawString(x, y, text)
+    return y
+
+
+def plain_entries_pdf() -> bytes:
+    """No bold anywhere. Sections are set off by "---" rule lines; entries are a title line,
+    an "Organisation, City, ST" line and a standalone date line, then bullets without markers,
+    separated from the next entry by a blank gap. The name is the same size as the contact
+    lines. A second page starts with a heading. Phone uses middle dots."""
+    buf = io.BytesIO()
+    c = _canvas(buf)
+    rows: list[tuple[float, str, str, float]] = []
+
+    def add(text: str, gap: float = 14, size: float = 10) -> None:
+        rows.append((gap, text, REG, size))
+
+    add("Alex Sample", gap=0)
+    add("Sample City, SC")
+    add("alex.sample@example.com")
+    add("(555) \u00b7 010 \u00b7 0123")
+    for heading, body in [
+        ("Professional Summary", ["Careful analyst with eight years of reporting experience."]),
+        ("Key Skills", ["Ledger Reconciliation, Payroll", "Budgeting (Forecasts, Variances)"]),
+    ]:
+        add("---", gap=18, size=11)
+        add(heading, gap=16, size=11)
+        for i, line in enumerate(body):
+            add(line, gap=26 if i == 0 else 14)
+    add("---", gap=18, size=11)
+    add("Recent Work Experience", gap=16, size=11)
+    add("Senior Analyst", gap=26)
+    add("Northwind Trading, Springfield, IL")
+    add("Jan 2024 \u2013 Present")
+    add("Built monthly reports for finance leads", gap=26)
+    add("Reduced the month-end close by two days")
+    add("Led a team of four analysts")
+    add("Analyst", gap=30)
+    add("Contoso Consulting, Chicago, IL")
+    add("Aug 2019 \u2013 Dec 2023")
+    add("Prepared audit schedules", gap=26)
+    add("Maintained the general ledger")
+    add("---", gap=18, size=11)
+    add("Education", gap=16, size=11)
+    add("B.S. in Accounting", gap=26)
+    add("Example State University at Springfield \u2014 Graduated 2019")
+    add("---", gap=18, size=11)
+    add("Job Related Training", gap=16, size=11)
+    add("Audit Fundamentals \u2013 Example Institute (2021)", gap=26)
+    _lines(c, MARGIN, HEIGHT - 60, rows)
+    c.showPage()
+    rows = []
+    add("---", gap=0, size=11)
+    add("Additional Information", gap=16, size=11)
+    add("Authorized to work in the United States", gap=26)
+    _lines(c, MARGIN, HEIGHT - 60, rows)
+    c.showPage()
+    c.save()
+    return buf.getvalue()
+
+
+def header_page_pdf() -> bytes:
+    """Page 1 holds only the name and a title; the content is on page 2 in two columns whose
+    headings share the body font, size and weight and are set off by space alone."""
+    buf = io.BytesIO()
+    c = _canvas(buf)
+    c.setFont(BOLD, 18)
+    c.drawString(MARGIN, HEIGHT - 80, "Sam Example")
+    c.setFont(BOLD, 18)
+    c.drawString(MARGIN, HEIGHT - 104, "PRODUCT DESIGNER")
+    c.showPage()
+    left, right = MARGIN, 350
+    top = HEIGHT - 62
+    y = _lines(c, left, top, [
+        (0, "Professional Summary", REG, 10),
+        (15, "Designer with five years of product work", REG, 10),
+        (15, "across web and mobile teams.", REG, 10),
+        (72, "Key Skills", REG, 10),
+        (15, "\u2022 Prototyping, Wireframing", REG, 10),
+        (22, "\u2022 Design Systems", REG, 10),
+        (53, "Professional Experience", REG, 10),
+        (15, "Product Designer", REG, 10),
+        (15, "Brightside Labs \u2014 Austin, TX", REG, 10),
+        (15, "Apr 2022 \u2013 Present", REG, 10),
+        (15, "\u2022 Redesigned the onboarding flow and lifted", REG, 10),
+        (15, "activation by twelve percent", REG, 10),
+        (22, "\u2022 Ran weekly usability sessions", REG, 10),
+        (53, "Junior Designer", REG, 10),
+        (15, "Pixel Works \u2014 Remote", REG, 10),
+        (15, "Jun 2019 \u2013 Mar 2022", REG, 10),
+        (15, "\u2022 Built prototypes for the mobile team", REG, 10),
+        (22, "\u2022 Documented the component library", REG, 10),
+    ])
+    _lines(c, right, top, [
+        (16, "CONTACT", BOLD, 12),
+        (22, "(555) 010-0144", REG, 10),
+        (15, "sam.example@example.com", REG, 10),
+        (15, "LinkedIn: /in/sam-example", REG, 10),
+        (80, "Education", REG, 10),
+        (15, "B.A. in Graphic Design", REG, 10),
+        (15, "Example State University at Austin \u2014", REG, 10),
+        (15, "2019", REG, 10),
+        (60, "Certifications", REG, 10),
+        (15, "\u2022 Example UX Certificate", REG, 10),
+    ])
+    c.showPage()
+    c.save()
+    return buf.getvalue()
+
+
+def centred_headings_pdf() -> bytes:
+    """Centred headings that are neither bold nor much larger than the body (10 pt vs 9 pt),
+    including compound and singular ones; a table of one-line projects; a skills table with an
+    unpunctuated label column; a bold project title containing " - "; a first line that holds a
+    contact block, the name and a link side by side; a name with a credential."""
+    buf = io.BytesIO()
+    c = _canvas(buf)
+
+    def centre(text: str, y: float, size: float = 10, font: str = REG) -> None:
+        c.setFont(font, size)
+        c.drawCentredString(WIDTH / 2, y, text)
+
+    def row(y: float, cells: list[tuple[float, str, str]], size: float = 9) -> None:
+        for x, text, font in cells:
+            c.setFont(font, size)
+            if x < 0:  # right-aligned at the margin
+                c.drawRightString(RIGHT, y, text)
+            else:
+                c.drawString(x, y, text)
+
+    y = HEIGHT - 60
+    row(y, [(MARGIN, "Sample Street Town", REG), (250, "Riley Example, CPA", REG), (440, "GitHub: rileyx", REG)], 12)
+    row(y - 14, [(MARGIN, "riley.example@example.com", REG), (262, "Analyst", REG)])
+    centre("Skills", y - 50)
+    row(y - 66, [(MARGIN, "Tools and Languages", REG), (170, "C, Python, Git, SQL", REG)])
+    row(y - 79, [(MARGIN, "Other", REG), (170, "Copy editing, Translating", REG)])
+    row(y - 92, [(MARGIN, "Programming Languages", REG)])
+    row(y - 105, [(MARGIN, "Go, Rust", REG)])
+    centre("Project Summary", y - 135)
+    row(y - 151, [(MARGIN, "AlphaTool", REG), (170, "Python", REG), (230, "Command line helper for reports", REG)])
+    row(y - 164, [(MARGIN, "BetaTool", REG), (170, "Go", REG), (230, "Small web service", REG)])
+    row(y - 177, [(MARGIN, "Design Project - Water Jet Vehicle", BOLD), (-1, "April 2015", REG)])
+    row(y - 190, [(MARGIN + 10, "\u2022 Built a time marching simulation", REG)])
+    centre("Recent Work Experience", y - 220)
+    row(y - 236, [(MARGIN, "Support Analyst", BOLD), (-1, "9/2022 \u2013 Present", REG)])
+    row(y - 249, [(MARGIN, "Example Services", ITALIC), (-1, "Springfield, IL", ITALIC)])
+    row(y - 262, [(MARGIN, "Supervisor: Ms. Example (555-0100)", REG), (-1, "Hours per week: 40", REG)])
+    row(y - 275, [(MARGIN + 10, "\u2022 Answered customer tickets", REG)])
+    row(y - 288, [(MARGIN + 10, "\u2022 Wrote support documentation", REG)])
+    centre("Technical Skills, Language Skills, and Interests", y - 318)
+    row(y - 334, [(MARGIN, "Languages: English (native), French (fluent)", REG)])
+    centre("Extracurricular", y - 364)
+    row(y - 380, [(MARGIN, "Chess club", BOLD)])
+    c.showPage()
+    c.save()
+    return buf.getvalue()
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     fixtures = {
@@ -517,6 +684,9 @@ def main() -> None:
         "links.pdf": links_pdf(),
         "three_projects.pdf": three_projects_pdf(),
         "swapped.pdf": swapped_pdf(),
+        "plain_entries.pdf": plain_entries_pdf(),
+        "header_page.pdf": header_page_pdf(),
+        "centred_headings.pdf": centred_headings_pdf(),
     }
     wanted = set(sys.argv[1:])
     unknown = wanted - fixtures.keys()

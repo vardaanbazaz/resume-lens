@@ -1,0 +1,10 @@
+{
+  "id": "plain_entries",
+  "split": "dev",
+  "source": "synthetic",
+  "generator": "tools/make_fixtures.py:plain_entries_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "No bold anywhere: rule-line section separators, entries made of a title line, an organisation and location line and a standalone date line, bullets without markers, middle-dot phone."
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Riley Example",
+  "email": "riley.example@example.com",
+  "skills": [
+    "C",
+    "Python",
+    "Git",
+    "SQL",
+    "Copy editing",
+    "Translating",
+    "Go",
+    "Rust",
+    "English (native)",
+    "French (fluent)"
+  ],
+  "experience": [
+    {
+      "title": "Support Analyst",
+      "organization": "Example Services",
+      "start": "2022-09",
+      "end": "present",
+      "bulletCount": 2
+    }
+  ],
+  "projects": [
+    {
+      "title": "AlphaTool",
+      "technologies": [
+        "Python"
+      ]
+    },
+    {
+      "title": "BetaTool",
+      "technologies": [
+        "Go"
+      ]
+    },
+    {
+      "title": "Design Project - Water Jet Vehicle",
+      "bulletCount": 1
+    }
+  ],
+  "education": [],
+  "sectionKinds": [
+    "skills",
+    "projects",
+    "experience",
+    "activities"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "header_page",
+  "split": "dev",
+  "source": "synthetic",
+  "generator": "tools/make_fixtures.py:header_page_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "Page 1 holds only the name and a title; page 2 has two columns whose headings differ from the body by space alone."
+}

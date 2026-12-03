@@ -1,0 +1,45 @@
+{
+  "name": "Alex Sample",
+  "email": "alex.sample@example.com",
+  "phone": "5550100123",
+  "links": [],
+  "skills": [
+    "Ledger Reconciliation",
+    "Payroll",
+    "Budgeting (Forecasts, Variances)"
+  ],
+  "experience": [
+    {
+      "title": "Senior Analyst",
+      "organization": "Northwind Trading",
+      "start": "2024-01",
+      "end": "present",
+      "bulletCount": 3
+    },
+    {
+      "title": "Analyst",
+      "organization": "Contoso Consulting",
+      "start": "2019-08",
+      "end": "2023-12",
+      "bulletCount": 2
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "institution": "Example State University at Springfield",
+      "degree": "B.S.",
+      "field": "Accounting",
+      "start": null,
+      "end": "2019"
+    }
+  ],
+  "sectionKinds": [
+    "summary",
+    "skills",
+    "experience",
+    "education",
+    "certifications",
+    "other"
+  ]
+}

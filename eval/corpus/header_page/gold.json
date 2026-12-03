@@ -1,0 +1,49 @@
+{
+  "name": "Sam Example",
+  "email": "sam.example@example.com",
+  "phone": "5550100144",
+  "links": [
+    {
+      "kind": "linkedin"
+    }
+  ],
+  "skills": [
+    "Prototyping",
+    "Wireframing",
+    "Design Systems"
+  ],
+  "experience": [
+    {
+      "title": "Product Designer",
+      "organization": "Brightside Labs",
+      "start": "2022-04",
+      "end": "present",
+      "bulletCount": 2
+    },
+    {
+      "title": "Junior Designer",
+      "organization": "Pixel Works",
+      "start": "2019-06",
+      "end": "2022-03",
+      "bulletCount": 2
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "institution": "Example State University at Austin",
+      "degree": "B.A.",
+      "field": "Graphic Design",
+      "start": null,
+      "end": "2019"
+    }
+  ],
+  "sectionKinds": [
+    "summary",
+    "skills",
+    "experience",
+    "other",
+    "education",
+    "certifications"
+  ]
+}

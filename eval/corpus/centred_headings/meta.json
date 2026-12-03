@@ -1,0 +1,10 @@
+{
+  "id": "centred_headings",
+  "split": "dev",
+  "source": "synthetic",
+  "generator": "tools/make_fixtures.py:centred_headings_pdf",
+  "licence": "MIT (this repository)",
+  "attribution": "resume-lens contributors",
+  "redistributable": true,
+  "notes": "Centred, unbolded headings barely larger than the body; compound heading; one-line project rows; label column without colon; contact block beside the name."
+}
