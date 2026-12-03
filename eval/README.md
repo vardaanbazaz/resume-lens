@@ -10,7 +10,24 @@ npm run eval:init -- <file.pdf> <id>                # DRAFT case in eval/corpus/
 ```
 
 Everything runs locally and in memory: PDFs are parsed with the same Node pdf.js setup as
-`npm run parse`, and nothing is logged or sent anywhere.
+`npm run parse`, and nothing is logged or sent anywhere. See also [PRIVACY.md](../PRIVACY.md).
+
+## Corpus policy: three roots
+
+| root | committed? | holds | reported in eval/results/ |
+|---|---|---|---|
+| `eval/corpus/<id>/` | yes | synthetic cases, redistributable | yes, as `corpus.dev` / `corpus.test` |
+| `eval/local-only/<id>/` | no (gitignored) | public templates that may not be redistributed ([LOCAL_CORPUS.md](LOCAL_CORPUS.md)) | yes, as `local.dev` / `local.test`, with ids and failing field names |
+| `eval/private/<id>/` | no (gitignored) | real resumes, only with the owner's written consent | never; aggregates and failing field names go to the terminal only |
+
+What is committed: the scorer, the synthetic corpus, the results files, KNOWN_FAILURES.md and
+LOCAL_CORPUS.md (a description of the local corpus). What is not: every PDF, gold.json and
+meta.json under `eval/local-only/` and `eval/private/`.
+
+Reproducibility caveat: the `local` numbers in `eval/results/latest.*` can only be reproduced by
+someone who re-collects the same templates from their original pages and labels them the same
+way. In a fresh clone `eval/local-only/` is absent, those columns are empty, and the dev-split
+regression test only compares the cases that are present.
 
 ## Rules
 
@@ -28,13 +45,18 @@ Everything runs locally and in memory: PDFs are parsed with the same Node pdf.js
 
 ## Case layout
 
-`eval/corpus/<id>/` (committed) and `eval/private/<id>/` (gitignored, same layout):
+`eval/corpus/<id>/` (committed), `eval/local-only/<id>/` and `eval/private/<id>/` (both
+gitignored), all with the same layout:
 
 - `resume.pdf`
 - `gold.json`: hand-written ground truth, independent of the parser.
 - `meta.json`: `{ id, split: "dev" | "test", source: "synthetic" | "overleaf" | "word" | "gdocs" |
   "canva" | "real", generator or template, licence, attribution, redistributable, notes }`, plus
   `draft: true` for unchecked drafts. `id` must equal the folder name.
+
+An unknown key in `meta.json` or `gold.json` (top level or inside an entry, e.g. a misspelt
+`"titel"`) makes the case invalid. Invalid cases are skipped, never silently scored, and
+`npm run eval` prints the error naming the key.
 
 `gold.json` keys, all optional:
 
@@ -74,7 +96,22 @@ parser output.
   (`"Data Engineer (Contract)"`).
 - `bulletCount`: one per bullet point; a wrapped continuation line is part of its bullet.
 - `sectionKinds`: the titled sections only. The parser's untitled `header` section (name and
-  contact block) is never scored.
+  contact block) is never scored. A titled section that fits no kind (e.g. "Additional
+  Information", "Contact", "Affiliations") is `other`; a heading outside the parser's vocabulary
+  still gets the kind its content has ("Recent Work Experience" is `experience`).
+- Skills: every item of a section whose kind is `skills`, including rows such as "Languages:" or
+  "Interests:" inside it; only the group labels are dropped. A comma list on one line is split
+  into items. A separate "Languages" section is `languages`, not skills.
+- Name: as written, without icons and without post-nominal credentials ("Jane Example Ph.D." is
+  `Jane Example`).
+- Icons (emoji, icon-font glyphs) are never part of a value.
+- When a converter has dropped the bullet markers but each achievement is still its own line,
+  each line counts as one bullet. When it is unclear what a bullet is (nested sub-items,
+  placeholder "Line N" text), omit `bulletCount`.
+- Placeholder text: write it as it appears when it could be a real value ("Your Name",
+  "email@example.com"); omit the key when it cannot ("Year", "MM YYYY", "xxx", masked numbers
+  like `555-3***`, "Your Degree and Course name"). Use `[]` / `null` only when the document
+  truly has none.
 
 ## Drafts from `eval:init`
 
@@ -94,9 +131,11 @@ per-field scores over entries matched by order when the counts agree (exact matc
 project technologies, exact `bulletCount`). When the counts differ, every gold field of that
 section fails and the count error is reported. Every metric reports its n.
 
-Output: `eval/results/latest.json` and `eval/results/latest.md`, with dev and test reported
-separately. Private cases appear there only as aggregate numbers; the terminal lists their ids
-and failing field names, never content.
+Output: `eval/results/latest.json` and `eval/results/latest.md`, with `corpus` and `local`
+each reported as separate dev and test columns. Private cases never appear there, not even as
+aggregates: the terminal prints their aggregates, ids and failing field names, never content.
+A test (`app/tests/eval.test.ts`) runs the scorer on a temporary private case and checks that
+nothing about it reaches the result files.
 
 ## Seeded corpus
 
@@ -104,3 +143,9 @@ Nine synthetic cases copied byte for byte from `app/tests/fixtures/`, labelled f
 `tools/make_fixtures.py` and `reference/python/tests/pdf_factory.py`. Test split: `swapped`,
 `two_column`, `links`; the rest are dev. These fixtures were also used while the parser was
 written, so even the test split is not truly unseen; real held-out cases are still needed.
+
+## Local corpus
+
+Sixteen public templates (five Word, eleven Overleaf LaTeX), described in
+[LOCAL_CORPUS.md](LOCAL_CORPUS.md). Labels were written from each PDF's text and page images.
+Only dev cases were inspected when a field failed; test cases are scored by field name only.
