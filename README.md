@@ -19,7 +19,9 @@ generalise beyond styled headings and bold entry headers: broader heading vocabu
 typographic heading cues, entries without bold headers, name selection, emoji handling (new
 warning `emoji_glyphs`) and small extraction fixes, driven only by the dev failures in
 [`eval/KNOWN_FAILURES.md`](eval/KNOWN_FAILURES.md). `npm run eval -- --dev-only` scores only dev
-cases. ATS checks,
+cases. Phase 3C adds a seeded synthetic resume generator (`tools/gen_resumes.py`, `npm run eval:gen`;
+eight layout families, split frozen in [`eval/generated_split.md`](eval/generated_split.md)) and the
+`gen.dev` / `gen.test` eval groups with a per-axis breakdown; the parser is unchanged. ATS checks,
 job-description matching and UI work come later.
 
 ## Layout
@@ -43,6 +45,7 @@ job-description matching and UI work come later.
   behavioural reference for the port, and it is not developed further. See
   [`reference/python/KNOWN_ISSUES.md`](reference/python/KNOWN_ISSUES.md) for the failures the
   TypeScript port must beat.
+- `tools/gen_resumes.py`: seeded generator for the gitignored `eval/generated/` corpus.
 - `tools/make_fixtures.py`: writes the synthetic test PDFs into `app/tests/fixtures/`.
 - `app/eval/`: the evaluation scorer (`npm run eval`) and draft-case helper (`npm run eval:init`).
 - `eval/`: the labelled corpus (`corpus/`, plus the gitignored `local-only/` for templates that

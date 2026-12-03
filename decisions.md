@@ -2,6 +2,98 @@
 
 Newest first.
 
+### 2026-12-03 — Phase 3C: seeded synthetic generator and the gen eval group
+- **Decision:** `tools/gen_resumes.py` (reportlab only, deterministic from `--seed`, fixed PDF metadata) writes 8 layout families x 12 cases into the gitignored `eval/generated/` (`npm run eval:gen`). The dev/test split is by whole family and is frozen in `eval/generated_split.md`: dev = classic, smallcaps, letterspaced, twocolumn, bigplain; test = sidebar, table, centred. The harness has a fifth root `generated` with columns `gen.dev` / `gen.test`; `--dev-only` prints `gen.dev` plus a per-axis breakdown (mean of the main metrics per axis value, with n) and never parses or prints `gen.test`; the breakdown is written to eval/results only on the full run and only for `gen.dev`. Generated cases are reported in aggregate only (no per-case failure lines). `meta.json` gained optional `family` and `axes` keys. Parser untouched.
+- **Why:** Hand-made fixtures were also used to write the parser, so a generator that varies layout, heading, entry, date, bullet and wording axes independently gives many labelled cases whose gold is exact by construction, and whole-family splits keep a held-out structure the parser author did not tune on.
+- **Alternatives considered:** Word/ODT output through LibreOffice (no python-docx installed; reportlab is the only producer used); random split per case (leaks a layout into both sides); per-case failure lists for gen (60+ lines of noise, and for gen.test they would be diagnosis); adding `generated` as a required `EvalDirs` field (would break existing tests, so it is optional).
+- **Tradeoff accepted:** Gold and layouts share the generator author's assumptions (see eval/README.md limitations); the structural axes are fixed per family so the per-axis rows for them repeat family results; one producer only.
+- **Source:** made-now
+
+### 2026-12-03 — Phase 3C baseline (parser 0.4.0-4, seed 1, 12 per family)
+- **Decision:** Baseline recorded before any change driven by these cases: first `npm run eval -- --dev-only` on gen.dev (60 cases), below.
+- **Why:** So later parser phases can be judged against it.
+- **Alternatives considered:** None.
+- **Tradeoff accepted:** A baseline on dev only; the single full run (incl. gen.test) is in eval/results/latest.md.
+- **Source:** made-now
+
+gen.dev, metrics below 1.0 (the other four are 1.000: name, email, phone, links.kinds):
+
+```
+  skills: 0.583 (n=60)
+  sectionKinds: 0.571 (n=60)
+  experience.count: 0.333 (n=60)
+  experience.title: 0.161 (n=180)
+  experience.organization: 0.156 (n=180)
+  experience.start: 0.161 (n=180)
+  experience.end: 0.161 (n=180)
+  experience.bulletCount: 0.322 (n=180)
+  projects.count: 0.683 (n=60)
+  projects.title: 0.474 (n=78)
+  projects.technologies: 0.474 (n=78)
+  projects.bulletCount: 0.513 (n=78)
+  education.count: 0.433 (n=60)
+  education.institution: 0.368 (n=76)
+  education.degree: 0.368 (n=76)
+  education.field: 0.368 (n=76)
+  education.start: 0.368 (n=76)
+  education.end: 0.368 (n=76)
+```
+
+gen.dev per-axis breakdown (cell = score (n observations)):
+
+| axis=value | cases | overall | name | sectionKinds | experience.count | experience.title | experience.organization | experience.start | experience.bulletCount | education.institution |
+|---|---|---|---|---|---|---|---|---|---|---|
+| body_font=helvetica | 31 | 0.40 (1111) | 1.00 (31) | 0.61 (31) | 0.35 (31) | 0.18 (95) | 0.17 (95) | 0.18 (95) | 0.35 (95) | 0.36 (42) |
+| body_font=times | 29 | 0.40 (943) | 1.00 (29) | 0.52 (29) | 0.31 (29) | 0.14 (85) | 0.14 (85) | 0.14 (85) | 0.29 (85) | 0.38 (34) |
+| bullet_glyph=- | 8 | 0.31 (284) | 1.00 (8) | 0.59 (8) | 0.25 (8) | 0.12 (26) | 0.12 (26) | 0.12 (26) | 0.23 (26) | 0.27 (11) |
+| bullet_glyph=– | 8 | 0.36 (289) | 1.00 (8) | 0.46 (8) | 0.38 (8) | 0.16 (25) | 0.16 (25) | 0.16 (25) | 0.28 (25) | 0.30 (10) |
+| bullet_glyph=• | 17 | 0.50 (574) | 1.00 (17) | 0.64 (17) | 0.53 (17) | 0.36 (50) | 0.34 (50) | 0.36 (50) | 0.54 (50) | 0.33 (21) |
+| bullet_glyph=▪ | 12 | 0.35 (381) | 1.00 (12) | 0.50 (12) | 0.25 (12) | 0.00 (37) | 0.00 (37) | 0.00 (37) | 0.30 (37) | 0.36 (11) |
+| bullet_glyph=none | 15 | 0.40 (526) | 1.00 (15) | 0.60 (15) | 0.20 (15) | 0.10 (42) | 0.10 (42) | 0.10 (42) | 0.17 (42) | 0.48 (23) |
+| columns=single | 48 | 0.38 (1621) | 1.00 (48) | 0.59 (48) | 0.29 (48) | 0.13 (143) | 0.13 (143) | 0.13 (143) | 0.29 (143) | 0.37 (60) |
+| columns=two_column | 12 | 0.47 (433) | 1.00 (12) | 0.51 (12) | 0.50 (12) | 0.27 (37) | 0.24 (37) | 0.27 (37) | 0.46 (37) | 0.38 (16) |
+| contact_sep=• | 32 | 0.43 (1074) | 1.00 (32) | 0.59 (32) | 0.34 (32) | 0.24 (91) | 0.23 (91) | 0.24 (91) | 0.33 (91) | 0.37 (41) |
+| contact_sep=| | 28 | 0.37 (980) | 1.00 (28) | 0.55 (28) | 0.32 (28) | 0.08 (89) | 0.08 (89) | 0.08 (89) | 0.31 (89) | 0.37 (35) |
+| date_format=01/2020 | 10 | 0.30 (346) | 1.00 (10) | 0.52 (10) | 0.30 (10) | 0.10 (31) | 0.10 (31) | 0.10 (31) | 0.32 (31) | 0.23 (13) |
+| date_format=2020 | 19 | 0.36 (597) | 1.00 (19) | 0.56 (19) | 0.21 (19) | 0.17 (54) | 0.17 (54) | 0.17 (54) | 0.17 (54) | 0.29 (21) |
+| date_format=2020-01 | 16 | 0.32 (559) | 1.00 (16) | 0.52 (16) | 0.31 (16) | 0.00 (50) | 0.00 (50) | 0.00 (50) | 0.30 (50) | 0.29 (21) |
+| date_format=Jan 2020 | 15 | 0.59 (552) | 1.00 (15) | 0.68 (15) | 0.53 (15) | 0.38 (45) | 0.36 (45) | 0.38 (45) | 0.53 (45) | 0.62 (21) |
+| density=airy | 22 | 0.43 (746) | 1.00 (22) | 0.67 (22) | 0.32 (22) | 0.17 (65) | 0.15 (65) | 0.17 (65) | 0.32 (65) | 0.42 (26) |
+| density=compact | 17 | 0.43 (589) | 1.00 (17) | 0.51 (17) | 0.35 (17) | 0.26 (53) | 0.26 (53) | 0.26 (53) | 0.32 (53) | 0.38 (24) |
+| density=normal | 21 | 0.34 (719) | 1.00 (21) | 0.52 (21) | 0.33 (21) | 0.06 (62) | 0.06 (62) | 0.06 (62) | 0.32 (62) | 0.31 (26) |
+| entries_without_bullets=no | 48 | 0.42 (1625) | 1.00 (48) | 0.58 (48) | 0.33 (48) | 0.16 (143) | 0.15 (143) | 0.16 (143) | 0.32 (143) | 0.41 (59) |
+| entries_without_bullets=yes | 12 | 0.34 (429) | 1.00 (12) | 0.54 (12) | 0.33 (12) | 0.16 (37) | 0.16 (37) | 0.16 (37) | 0.32 (37) | 0.24 (17) |
+| entry_style=plain_lines | 12 | 0.33 (405) | 1.00 (12) | 0.50 (12) | 0.00 (12) | 0.00 (37) | 0.00 (37) | 0.00 (37) | 0.00 (37) | 0.43 (14) |
+| entry_style=right_date | 24 | 0.58 (841) | 1.00 (24) | 0.61 (24) | 0.63 (24) | 0.41 (71) | 0.39 (71) | 0.41 (71) | 0.58 (71) | 0.52 (33) |
+| entry_style=stacked | 24 | 0.25 (808) | 1.00 (24) | 0.57 (24) | 0.21 (24) | 0.00 (72) | 0.00 (72) | 0.00 (72) | 0.24 (72) | 0.17 (29) |
+| heading_rule=drawn | 12 | 0.70 (408) | 1.00 (12) | 0.71 (12) | 0.75 (12) | 0.56 (34) | 0.56 (34) | 0.56 (34) | 0.71 (34) | 0.65 (17) |
+| heading_rule=none | 36 | 0.38 (1239) | 1.00 (36) | 0.49 (36) | 0.31 (36) | 0.09 (109) | 0.08 (109) | 0.09 (109) | 0.31 (109) | 0.39 (44) |
+| heading_rule=text | 12 | 0.18 (407) | 1.00 (12) | 0.67 (12) | 0.00 (12) | 0.00 (37) | 0.00 (37) | 0.00 (37) | 0.00 (37) | 0.00 (15) |
+| heading_style=bold_caps | 12 | 0.70 (408) | 1.00 (12) | 0.71 (12) | 0.75 (12) | 0.56 (34) | 0.56 (34) | 0.56 (34) | 0.71 (34) | 0.65 (17) |
+| heading_style=larger_plain | 12 | 0.32 (401) | 1.00 (12) | 0.46 (12) | 0.42 (12) | 0.00 (35) | 0.00 (35) | 0.00 (35) | 0.49 (35) | 0.36 (14) |
+| heading_style=letter_spaced | 12 | 0.18 (407) | 1.00 (12) | 0.67 (12) | 0.00 (12) | 0.00 (37) | 0.00 (37) | 0.00 (37) | 0.00 (37) | 0.00 (15) |
+| heading_style=plain_bold | 12 | 0.47 (433) | 1.00 (12) | 0.51 (12) | 0.50 (12) | 0.27 (37) | 0.24 (37) | 0.27 (37) | 0.46 (37) | 0.38 (16) |
+| heading_style=small_caps | 12 | 0.33 (405) | 1.00 (12) | 0.50 (12) | 0.00 (12) | 0.00 (37) | 0.00 (37) | 0.00 (37) | 0.00 (37) | 0.43 (14) |
+| heading_synonyms=in_vocab | 28 | 0.58 (947) | 1.00 (28) | 0.93 (28) | 0.50 (28) | 0.27 (79) | 0.25 (79) | 0.27 (79) | 0.51 (79) | 0.67 (36) |
+| heading_synonyms=mixed | 13 | 0.41 (436) | 1.00 (13) | 0.64 (13) | 0.46 (13) | 0.21 (39) | 0.21 (39) | 0.21 (39) | 0.46 (39) | 0.29 (14) |
+| heading_synonyms=out_vocab | 19 | 0.14 (671) | 1.00 (19) | 0.00 (19) | 0.00 (19) | 0.00 (62) | 0.00 (62) | 0.00 (62) | 0.00 (62) | 0.00 (26) |
+| icons=no | 38 | 0.40 (1291) | 1.00 (38) | 0.60 (38) | 0.34 (38) | 0.13 (113) | 0.12 (113) | 0.13 (113) | 0.33 (113) | 0.38 (48) |
+| icons=yes | 22 | 0.40 (763) | 1.00 (22) | 0.53 (22) | 0.32 (22) | 0.21 (67) | 0.21 (67) | 0.21 (67) | 0.31 (67) | 0.36 (28) |
+| name_placement=top_centred | 24 | 0.25 (808) | 1.00 (24) | 0.57 (24) | 0.21 (24) | 0.00 (72) | 0.00 (72) | 0.00 (72) | 0.24 (72) | 0.17 (29) |
+| name_placement=top_left | 36 | 0.50 (1246) | 1.00 (36) | 0.57 (36) | 0.42 (36) | 0.27 (108) | 0.26 (108) | 0.27 (108) | 0.38 (108) | 0.49 (47) |
+| pages=1 | 49 | 0.39 (1632) | 1.00 (49) | 0.54 (49) | 0.31 (49) | 0.14 (143) | 0.13 (143) | 0.14 (143) | 0.29 (143) | 0.36 (61) |
+| pages=2 | 11 | 0.43 (422) | 1.00 (11) | 0.72 (11) | 0.45 (11) | 0.24 (37) | 0.24 (37) | 0.24 (37) | 0.46 (37) | 0.40 (15) |
+| present_word=Current | 24 | 0.38 (795) | 1.00 (24) | 0.58 (24) | 0.33 (24) | 0.08 (72) | 0.07 (72) | 0.08 (72) | 0.32 (72) | 0.37 (27) |
+| present_word=Ongoing | 11 | 0.41 (393) | 1.00 (11) | 0.39 (11) | 0.36 (11) | 0.24 (33) | 0.24 (33) | 0.24 (33) | 0.36 (33) | 0.40 (15) |
+| present_word=Present | 25 | 0.42 (866) | 1.00 (25) | 0.65 (25) | 0.32 (25) | 0.20 (75) | 0.20 (75) | 0.20 (75) | 0.31 (75) | 0.35 (34) |
+| section_order=shuffled | 28 | 0.45 (932) | 1.00 (28) | 0.68 (28) | 0.43 (28) | 0.22 (82) | 0.22 (82) | 0.22 (82) | 0.46 (82) | 0.39 (33) |
+| section_order=standard | 32 | 0.36 (1122) | 1.00 (32) | 0.48 (32) | 0.25 (32) | 0.11 (98) | 0.10 (98) | 0.11 (98) | 0.20 (98) | 0.35 (43) |
+| sections_missing=many | 8 | 0.42 (251) | 1.00 (8) | 0.48 (8) | 0.38 (8) | 0.20 (25) | 0.20 (25) | 0.20 (25) | 0.32 (25) | 0.33 (9) |
+| sections_missing=none | 14 | 0.47 (507) | 1.00 (14) | 0.68 (14) | 0.43 (14) | 0.18 (38) | 0.18 (38) | 0.18 (38) | 0.45 (38) | 0.50 (22) |
+| sections_missing=some | 38 | 0.37 (1296) | 1.00 (38) | 0.55 (38) | 0.29 (38) | 0.15 (117) | 0.14 (117) | 0.15 (117) | 0.28 (117) | 0.31 (45) |
+| skills_layout=labelled | 33 | 0.42 (1132) | 1.00 (33) | 0.60 (33) | 0.36 (33) | 0.19 (102) | 0.18 (102) | 0.19 (102) | 0.34 (102) | 0.34 (41) |
+| skills_layout=plain | 27 | 0.38 (922) | 1.00 (27) | 0.54 (27) | 0.30 (27) | 0.13 (78) | 0.13 (78) | 0.13 (78) | 0.29 (78) | 0.40 (35) |
+
 ### 2026-12-03 — Phase 4: small extraction rules that came out of the dev failures
 - **Decision:** (1) Phone numbers may use middle dots and bullets as separators. (2) Skill items without a letter or digit ("---") and items whose last word is a category noun ("Programing Languages", "Tools and Languages") are dropped. (3) In a skills section, a two-segment line whose second segment is a comma list reads its first segment as a label, and continuation text in a multi-column bullet list attaches to the part to its left in the rows above. (4) "M/YYYY" is a year-month ("8/2022" -> 2022-08). (5) An institution is not cut at " at " when an institution word precedes it, loses a trailing ", City, ST", and keeps a short upper-case acronym after a dash ("University of X – UM"). (6) A degree line under an "Institution — Degree" header line is detail text, not a second entry. (7) A date range may start with up to three words when it ends in a dash and "Present". (8) A project title is split only at "|" or at a bold/regular change, never at " - ". (9) A "Contact" / "Links" / "Social" section is read like the header for contact details, and "/in/handle" is a LinkedIn link. (10) More role words (accountant, auditor, teacher...), "institution", and degree forms B.F.A., M.F.A., B.Arch, B.Des, LLB, LLM, B.Ed. (11) A non-bullet "Label: value" line before the first bullet of an experience entry is not a bullet. (12) The same applies to any plain line before the first marked bullet of an entry: it is description (`Block.lead`).
 - **Why:** Each is a pattern of ordinary resumes, not of one template: dotted phone numbers, "Skills: ---" separators, label columns without colons, American M/YYYY dates, "University of Texas at Austin", "Org, City, ST", "Design - Subtitle" titles, "Supervisor: ..." lines on federal resumes. Dev cases fixed: anon (phone, project title), chrono (skills separator, organisation location, institution), creative (institution, degree and field), usajobs (end date, bullet count), resume2 (label, education count), abey and cjk (skills), modern (LinkedIn path), cjk (experience end, bullet count, project rows).

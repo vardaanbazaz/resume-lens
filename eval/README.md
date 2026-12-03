@@ -6,6 +6,7 @@ The labelled evaluation corpus and its results. The scorer lives in `app/eval/`.
 cd app
 npm run eval                                        # score every case, write eval/results/latest.*
 npm run eval -- --dev-only                          # dev cases only: no test numbers, writes nothing
+npm run eval:gen                                    # (re)write eval/generated/ (gitignored) via uv + reportlab
 npm run eval:init -- <file.pdf> <id> --private      # DRAFT case in eval/private/<id>/
 npm run eval:init -- <file.pdf> <id>                # DRAFT case in eval/corpus/<id>/ (committed!)
 ```
@@ -144,6 +145,25 @@ Nine synthetic cases copied byte for byte from `app/tests/fixtures/`, labelled f
 `tools/make_fixtures.py` and `reference/python/tests/pdf_factory.py`. Test split: `swapped`,
 `two_column`, `links`; the rest are dev. These fixtures were also used while the parser was
 written, so even the test split is not truly unseen; real held-out cases are still needed.
+
+## Generated corpus (`gen.dev`, `gen.test`)
+
+`npm run eval:gen` (seed 1, 12 per family) runs `tools/gen_resumes.py` and writes 96 cases to the
+gitignored `eval/generated/`; the generator is the committed artifact. Eight layout families vary
+columns, heading style and rule, entry header style and name placement (fixed per family) and date
+format, "Present" word, bullet glyph, heading synonyms (some outside the parser's vocabulary),
+section order and missing sections, icons, page count, entries without bullets (per case); every
+case records them in `meta.json` `axes`. The dev/test split is by whole family and frozen in
+[`generated_split.md`](generated_split.md). `--dev-only` prints `gen.dev` and a per-axis
+breakdown and never touches `gen.test`; the breakdown goes into `results/` only on the full run,
+for `gen.dev` only. Generated cases are reported in aggregate, never per line, and are not listed
+in KNOWN_FAILURES.md.
+
+Limitations: gold and layouts come from the same author as the parser's assumptions (text-based
+PDFs from one producer, reportlab; typical English résumé sections; entries drawn from the same
+templates; no scans, no non-Latin text, no real-world font quirks); a few bullets within a case
+may repeat; structural axes are fixed per family, so e.g. `heading_style` and `heading_rule`
+rows can coincide. Scores describe these cases, not real resumes.
 
 ## Local corpus
 

@@ -365,8 +365,2346 @@
           "n": 4
         }
       }
+    },
+    "gen.dev": {
+      "cases": 60,
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 60
+        },
+        "email": {
+          "score": 1,
+          "n": 60
+        },
+        "phone": {
+          "score": 1,
+          "n": 60
+        },
+        "links.kinds": {
+          "score": 1,
+          "n": 60
+        },
+        "skills": {
+          "score": 0.5833333333333334,
+          "n": 60
+        },
+        "sectionKinds": {
+          "score": 0.5711433936433937,
+          "n": 60
+        },
+        "experience.count": {
+          "score": 0.3333333333333333,
+          "n": 60
+        },
+        "experience.title": {
+          "score": 0.16111111111111112,
+          "n": 180
+        },
+        "experience.organization": {
+          "score": 0.15555555555555556,
+          "n": 180
+        },
+        "experience.start": {
+          "score": 0.16111111111111112,
+          "n": 180
+        },
+        "experience.end": {
+          "score": 0.16111111111111112,
+          "n": 180
+        },
+        "experience.bulletCount": {
+          "score": 0.32222222222222224,
+          "n": 180
+        },
+        "projects.count": {
+          "score": 0.6833333333333333,
+          "n": 60
+        },
+        "projects.title": {
+          "score": 0.47435897435897434,
+          "n": 78
+        },
+        "projects.technologies": {
+          "score": 0.47435897435897434,
+          "n": 78
+        },
+        "projects.bulletCount": {
+          "score": 0.5128205128205128,
+          "n": 78
+        },
+        "education.count": {
+          "score": 0.43333333333333335,
+          "n": 60
+        },
+        "education.institution": {
+          "score": 0.3684210526315789,
+          "n": 76
+        },
+        "education.degree": {
+          "score": 0.3684210526315789,
+          "n": 76
+        },
+        "education.field": {
+          "score": 0.3684210526315789,
+          "n": 76
+        },
+        "education.start": {
+          "score": 0.3684210526315789,
+          "n": 76
+        },
+        "education.end": {
+          "score": 0.3684210526315789,
+          "n": 76
+        }
+      }
+    },
+    "gen.test": {
+      "cases": 36,
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 36
+        },
+        "email": {
+          "score": 1,
+          "n": 36
+        },
+        "phone": {
+          "score": 1,
+          "n": 36
+        },
+        "links.kinds": {
+          "score": 1,
+          "n": 36
+        },
+        "skills": {
+          "score": 0.6944444444444444,
+          "n": 36
+        },
+        "sectionKinds": {
+          "score": 0.6884038800705468,
+          "n": 36
+        },
+        "experience.count": {
+          "score": 0.5555555555555556,
+          "n": 36
+        },
+        "experience.title": {
+          "score": 0.17699115044247787,
+          "n": 113
+        },
+        "experience.organization": {
+          "score": 0.17699115044247787,
+          "n": 113
+        },
+        "experience.start": {
+          "score": 0.24778761061946902,
+          "n": 113
+        },
+        "experience.end": {
+          "score": 0.24778761061946902,
+          "n": 113
+        },
+        "experience.bulletCount": {
+          "score": 0.5132743362831859,
+          "n": 113
+        },
+        "projects.count": {
+          "score": 0.6388888888888888,
+          "n": 36
+        },
+        "projects.title": {
+          "score": 0.5652173913043478,
+          "n": 69
+        },
+        "projects.technologies": {
+          "score": 0.5652173913043478,
+          "n": 69
+        },
+        "projects.bulletCount": {
+          "score": 0.5652173913043478,
+          "n": 69
+        },
+        "education.count": {
+          "score": 0.6944444444444444,
+          "n": 36
+        },
+        "education.institution": {
+          "score": 0.6551724137931034,
+          "n": 58
+        },
+        "education.degree": {
+          "score": 0.46551724137931033,
+          "n": 58
+        },
+        "education.field": {
+          "score": 0.46551724137931033,
+          "n": 58
+        },
+        "education.start": {
+          "score": 0.7068965517241379,
+          "n": 58
+        },
+        "education.end": {
+          "score": 0.7068965517241379,
+          "n": 58
+        }
+      }
     }
   },
+  "genDevAxes": [
+    {
+      "axis": "body_font",
+      "value": "helvetica",
+      "cases": 31,
+      "overall": {
+        "score": 0.39879129771118976,
+        "n": 1111
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 31
+        },
+        "sectionKinds": {
+          "score": 0.6147461857139276,
+          "n": 31
+        },
+        "experience.count": {
+          "score": 0.3548387096774194,
+          "n": 31
+        },
+        "experience.title": {
+          "score": 0.17894736842105263,
+          "n": 95
+        },
+        "experience.organization": {
+          "score": 0.16842105263157894,
+          "n": 95
+        },
+        "experience.start": {
+          "score": 0.17894736842105263,
+          "n": 95
+        },
+        "experience.bulletCount": {
+          "score": 0.3473684210526316,
+          "n": 95
+        },
+        "education.institution": {
+          "score": 0.35714285714285715,
+          "n": 42
+        }
+      }
+    },
+    {
+      "axis": "body_font",
+      "value": "times",
+      "cases": 29,
+      "overall": {
+        "score": 0.40319350144376653,
+        "n": 943
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 29
+        },
+        "sectionKinds": {
+          "score": 0.5245335124645469,
+          "n": 29
+        },
+        "experience.count": {
+          "score": 0.3103448275862069,
+          "n": 29
+        },
+        "experience.title": {
+          "score": 0.1411764705882353,
+          "n": 85
+        },
+        "experience.organization": {
+          "score": 0.1411764705882353,
+          "n": 85
+        },
+        "experience.start": {
+          "score": 0.1411764705882353,
+          "n": 85
+        },
+        "experience.bulletCount": {
+          "score": 0.29411764705882354,
+          "n": 85
+        },
+        "education.institution": {
+          "score": 0.38235294117647056,
+          "n": 34
+        }
+      }
+    },
+    {
+      "axis": "bullet_glyph",
+      "value": "-",
+      "cases": 8,
+      "overall": {
+        "score": 0.30876517848348833,
+        "n": 284
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 8
+        },
+        "sectionKinds": {
+          "score": 0.5861638361638362,
+          "n": 8
+        },
+        "experience.count": {
+          "score": 0.25,
+          "n": 8
+        },
+        "experience.title": {
+          "score": 0.11538461538461539,
+          "n": 26
+        },
+        "experience.organization": {
+          "score": 0.11538461538461539,
+          "n": 26
+        },
+        "experience.start": {
+          "score": 0.11538461538461539,
+          "n": 26
+        },
+        "experience.bulletCount": {
+          "score": 0.23076923076923078,
+          "n": 26
+        },
+        "education.institution": {
+          "score": 0.2727272727272727,
+          "n": 11
+        }
+      }
+    },
+    {
+      "axis": "bullet_glyph",
+      "value": "–",
+      "cases": 8,
+      "overall": {
+        "score": 0.35524798154555937,
+        "n": 289
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 8
+        },
+        "sectionKinds": {
+          "score": 0.4583333333333333,
+          "n": 8
+        },
+        "experience.count": {
+          "score": 0.375,
+          "n": 8
+        },
+        "experience.title": {
+          "score": 0.16,
+          "n": 25
+        },
+        "experience.organization": {
+          "score": 0.16,
+          "n": 25
+        },
+        "experience.start": {
+          "score": 0.16,
+          "n": 25
+        },
+        "experience.bulletCount": {
+          "score": 0.28,
+          "n": 25
+        },
+        "education.institution": {
+          "score": 0.3,
+          "n": 10
+        }
+      }
+    },
+    {
+      "axis": "bullet_glyph",
+      "value": "•",
+      "cases": 17,
+      "overall": {
+        "score": 0.5032111809986375,
+        "n": 574
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 17
+        },
+        "sectionKinds": {
+          "score": 0.637836346659876,
+          "n": 17
+        },
+        "experience.count": {
+          "score": 0.5294117647058824,
+          "n": 17
+        },
+        "experience.title": {
+          "score": 0.36,
+          "n": 50
+        },
+        "experience.organization": {
+          "score": 0.34,
+          "n": 50
+        },
+        "experience.start": {
+          "score": 0.36,
+          "n": 50
+        },
+        "experience.bulletCount": {
+          "score": 0.54,
+          "n": 50
+        },
+        "education.institution": {
+          "score": 0.3333333333333333,
+          "n": 21
+        }
+      }
+    },
+    {
+      "axis": "bullet_glyph",
+      "value": "▪",
+      "cases": 12,
+      "overall": {
+        "score": 0.3517935258092738,
+        "n": 381
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.5027777777777779,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0.25,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.bulletCount": {
+          "score": 0.2972972972972973,
+          "n": 37
+        },
+        "education.institution": {
+          "score": 0.36363636363636365,
+          "n": 11
+        }
+      }
+    },
+    {
+      "axis": "bullet_glyph",
+      "value": "none",
+      "cases": 15,
+      "overall": {
+        "score": 0.39930812744500954,
+        "n": 526
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 15
+        },
+        "sectionKinds": {
+          "score": 0.6024050024050024,
+          "n": 15
+        },
+        "experience.count": {
+          "score": 0.2,
+          "n": 15
+        },
+        "experience.title": {
+          "score": 0.09523809523809523,
+          "n": 42
+        },
+        "experience.organization": {
+          "score": 0.09523809523809523,
+          "n": 42
+        },
+        "experience.start": {
+          "score": 0.09523809523809523,
+          "n": 42
+        },
+        "experience.bulletCount": {
+          "score": 0.16666666666666666,
+          "n": 42
+        },
+        "education.institution": {
+          "score": 0.4782608695652174,
+          "n": 23
+        }
+      }
+    },
+    {
+      "axis": "columns",
+      "value": "single",
+      "cases": 48,
+      "overall": {
+        "score": 0.38134721882408495,
+        "n": 1621
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 48
+        },
+        "sectionKinds": {
+          "score": 0.5867467023717025,
+          "n": 48
+        },
+        "experience.count": {
+          "score": 0.2916666666666667,
+          "n": 48
+        },
+        "experience.title": {
+          "score": 0.13286713286713286,
+          "n": 143
+        },
+        "experience.organization": {
+          "score": 0.13286713286713286,
+          "n": 143
+        },
+        "experience.start": {
+          "score": 0.13286713286713286,
+          "n": 143
+        },
+        "experience.bulletCount": {
+          "score": 0.2867132867132867,
+          "n": 143
+        },
+        "education.institution": {
+          "score": 0.36666666666666664,
+          "n": 60
+        }
+      }
+    },
+    {
+      "axis": "columns",
+      "value": "two_column",
+      "cases": 12,
+      "overall": {
+        "score": 0.4736830528978335,
+        "n": 433
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.5087301587301588,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0.5,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0.2702702702702703,
+          "n": 37
+        },
+        "experience.organization": {
+          "score": 0.24324324324324326,
+          "n": 37
+        },
+        "experience.start": {
+          "score": 0.2702702702702703,
+          "n": 37
+        },
+        "experience.bulletCount": {
+          "score": 0.4594594594594595,
+          "n": 37
+        },
+        "education.institution": {
+          "score": 0.375,
+          "n": 16
+        }
+      }
+    },
+    {
+      "axis": "contact_sep",
+      "value": "•",
+      "cases": 32,
+      "overall": {
+        "score": 0.43273334879480135,
+        "n": 1074
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 32
+        },
+        "sectionKinds": {
+          "score": 0.586113018925519,
+          "n": 32
+        },
+        "experience.count": {
+          "score": 0.34375,
+          "n": 32
+        },
+        "experience.title": {
+          "score": 0.24175824175824176,
+          "n": 91
+        },
+        "experience.organization": {
+          "score": 0.23076923076923078,
+          "n": 91
+        },
+        "experience.start": {
+          "score": 0.24175824175824176,
+          "n": 91
+        },
+        "experience.bulletCount": {
+          "score": 0.32967032967032966,
+          "n": 91
+        },
+        "education.institution": {
+          "score": 0.36585365853658536,
+          "n": 41
+        }
+      }
+    },
+    {
+      "axis": "contact_sep",
+      "value": "|",
+      "cases": 28,
+      "overall": {
+        "score": 0.3658295785846806,
+        "n": 980
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 28
+        },
+        "sectionKinds": {
+          "score": 0.5540352504638217,
+          "n": 28
+        },
+        "experience.count": {
+          "score": 0.32142857142857145,
+          "n": 28
+        },
+        "experience.title": {
+          "score": 0.07865168539325842,
+          "n": 89
+        },
+        "experience.organization": {
+          "score": 0.07865168539325842,
+          "n": 89
+        },
+        "experience.start": {
+          "score": 0.07865168539325842,
+          "n": 89
+        },
+        "experience.bulletCount": {
+          "score": 0.3146067415730337,
+          "n": 89
+        },
+        "education.institution": {
+          "score": 0.37142857142857144,
+          "n": 35
+        }
+      }
+    },
+    {
+      "axis": "date_format",
+      "value": "01/2020",
+      "cases": 10,
+      "overall": {
+        "score": 0.3010300874462724,
+        "n": 346
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 10
+        },
+        "sectionKinds": {
+          "score": 0.5156410256410255,
+          "n": 10
+        },
+        "experience.count": {
+          "score": 0.3,
+          "n": 10
+        },
+        "experience.title": {
+          "score": 0.0967741935483871,
+          "n": 31
+        },
+        "experience.organization": {
+          "score": 0.0967741935483871,
+          "n": 31
+        },
+        "experience.start": {
+          "score": 0.0967741935483871,
+          "n": 31
+        },
+        "experience.bulletCount": {
+          "score": 0.3225806451612903,
+          "n": 31
+        },
+        "education.institution": {
+          "score": 0.23076923076923078,
+          "n": 13
+        }
+      }
+    },
+    {
+      "axis": "date_format",
+      "value": "2020",
+      "cases": 19,
+      "overall": {
+        "score": 0.35792176370065815,
+        "n": 597
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 19
+        },
+        "sectionKinds": {
+          "score": 0.5620680489101542,
+          "n": 19
+        },
+        "experience.count": {
+          "score": 0.21052631578947367,
+          "n": 19
+        },
+        "experience.title": {
+          "score": 0.16666666666666666,
+          "n": 54
+        },
+        "experience.organization": {
+          "score": 0.16666666666666666,
+          "n": 54
+        },
+        "experience.start": {
+          "score": 0.16666666666666666,
+          "n": 54
+        },
+        "experience.bulletCount": {
+          "score": 0.16666666666666666,
+          "n": 54
+        },
+        "education.institution": {
+          "score": 0.2857142857142857,
+          "n": 21
+        }
+      }
+    },
+    {
+      "axis": "date_format",
+      "value": "2020-01",
+      "cases": 16,
+      "overall": {
+        "score": 0.3170875635991916,
+        "n": 559
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 16
+        },
+        "sectionKinds": {
+          "score": 0.5157467532467532,
+          "n": 16
+        },
+        "experience.count": {
+          "score": 0.3125,
+          "n": 16
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 50
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 50
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 50
+        },
+        "experience.bulletCount": {
+          "score": 0.3,
+          "n": 50
+        },
+        "education.institution": {
+          "score": 0.2857142857142857,
+          "n": 21
+        }
+      }
+    },
+    {
+      "axis": "date_format",
+      "value": "Jan 2020",
+      "cases": 15,
+      "overall": {
+        "score": 0.5945307108350587,
+        "n": 552
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 15
+        },
+        "sectionKinds": {
+          "score": 0.6787301587301587,
+          "n": 15
+        },
+        "experience.count": {
+          "score": 0.5333333333333333,
+          "n": 15
+        },
+        "experience.title": {
+          "score": 0.37777777777777777,
+          "n": 45
+        },
+        "experience.organization": {
+          "score": 0.35555555555555557,
+          "n": 45
+        },
+        "experience.start": {
+          "score": 0.37777777777777777,
+          "n": 45
+        },
+        "experience.bulletCount": {
+          "score": 0.5333333333333333,
+          "n": 45
+        },
+        "education.institution": {
+          "score": 0.6190476190476191,
+          "n": 21
+        }
+      }
+    },
+    {
+      "axis": "density",
+      "value": "airy",
+      "cases": 22,
+      "overall": {
+        "score": 0.4313827518921352,
+        "n": 746
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 22
+        },
+        "sectionKinds": {
+          "score": 0.6732514959787687,
+          "n": 22
+        },
+        "experience.count": {
+          "score": 0.3181818181818182,
+          "n": 22
+        },
+        "experience.title": {
+          "score": 0.16923076923076924,
+          "n": 65
+        },
+        "experience.organization": {
+          "score": 0.15384615384615385,
+          "n": 65
+        },
+        "experience.start": {
+          "score": 0.16923076923076924,
+          "n": 65
+        },
+        "experience.bulletCount": {
+          "score": 0.3230769230769231,
+          "n": 65
+        },
+        "education.institution": {
+          "score": 0.4230769230769231,
+          "n": 26
+        }
+      }
+    },
+    {
+      "axis": "density",
+      "value": "compact",
+      "cases": 17,
+      "overall": {
+        "score": 0.4323139226365033,
+        "n": 589
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 17
+        },
+        "sectionKinds": {
+          "score": 0.5078176725235549,
+          "n": 17
+        },
+        "experience.count": {
+          "score": 0.35294117647058826,
+          "n": 17
+        },
+        "experience.title": {
+          "score": 0.2641509433962264,
+          "n": 53
+        },
+        "experience.organization": {
+          "score": 0.2641509433962264,
+          "n": 53
+        },
+        "experience.start": {
+          "score": 0.2641509433962264,
+          "n": 53
+        },
+        "experience.bulletCount": {
+          "score": 0.32075471698113206,
+          "n": 53
+        },
+        "education.institution": {
+          "score": 0.375,
+          "n": 24
+        }
+      }
+    },
+    {
+      "axis": "density",
+      "value": "normal",
+      "cases": 21,
+      "overall": {
+        "score": 0.3432881366817389,
+        "n": 719
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 21
+        },
+        "sectionKinds": {
+          "score": 0.515436679722394,
+          "n": 21
+        },
+        "experience.count": {
+          "score": 0.3333333333333333,
+          "n": 21
+        },
+        "experience.title": {
+          "score": 0.06451612903225806,
+          "n": 62
+        },
+        "experience.organization": {
+          "score": 0.06451612903225806,
+          "n": 62
+        },
+        "experience.start": {
+          "score": 0.06451612903225806,
+          "n": 62
+        },
+        "experience.bulletCount": {
+          "score": 0.3225806451612903,
+          "n": 62
+        },
+        "education.institution": {
+          "score": 0.3076923076923077,
+          "n": 26
+        }
+      }
+    },
+    {
+      "axis": "entries_without_bullets",
+      "value": "no",
+      "cases": 48,
+      "overall": {
+        "score": 0.41588153385076454,
+        "n": 1625
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 48
+        },
+        "sectionKinds": {
+          "score": 0.5793227605727607,
+          "n": 48
+        },
+        "experience.count": {
+          "score": 0.3333333333333333,
+          "n": 48
+        },
+        "experience.title": {
+          "score": 0.16083916083916083,
+          "n": 143
+        },
+        "experience.organization": {
+          "score": 0.15384615384615385,
+          "n": 143
+        },
+        "experience.start": {
+          "score": 0.16083916083916083,
+          "n": 143
+        },
+        "experience.bulletCount": {
+          "score": 0.32167832167832167,
+          "n": 143
+        },
+        "education.institution": {
+          "score": 0.4067796610169492,
+          "n": 59
+        }
+      }
+    },
+    {
+      "axis": "entries_without_bullets",
+      "value": "yes",
+      "cases": 12,
+      "overall": {
+        "score": 0.3437321937321937,
+        "n": 429
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.538425925925926,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0.3333333333333333,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0.16216216216216217,
+          "n": 37
+        },
+        "experience.organization": {
+          "score": 0.16216216216216217,
+          "n": 37
+        },
+        "experience.start": {
+          "score": 0.16216216216216217,
+          "n": 37
+        },
+        "experience.bulletCount": {
+          "score": 0.32432432432432434,
+          "n": 37
+        },
+        "education.institution": {
+          "score": 0.23529411764705882,
+          "n": 17
+        }
+      }
+    },
+    {
+      "axis": "entry_style",
+      "value": "plain_lines",
+      "cases": 12,
+      "overall": {
+        "score": 0.32839506172839505,
+        "n": 405
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.5,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.bulletCount": {
+          "score": 0,
+          "n": 37
+        },
+        "education.institution": {
+          "score": 0.42857142857142855,
+          "n": 14
+        }
+      }
+    },
+    {
+      "axis": "entry_style",
+      "value": "right_date",
+      "cases": 24,
+      "overall": {
+        "score": 0.58341826623634,
+        "n": 841
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 24
+        },
+        "sectionKinds": {
+          "score": 0.6106150793650794,
+          "n": 24
+        },
+        "experience.count": {
+          "score": 0.625,
+          "n": 24
+        },
+        "experience.title": {
+          "score": 0.4084507042253521,
+          "n": 71
+        },
+        "experience.organization": {
+          "score": 0.39436619718309857,
+          "n": 71
+        },
+        "experience.start": {
+          "score": 0.4084507042253521,
+          "n": 71
+        },
+        "experience.bulletCount": {
+          "score": 0.5774647887323944,
+          "n": 71
+        },
+        "education.institution": {
+          "score": 0.5151515151515151,
+          "n": 33
+        }
+      }
+    },
+    {
+      "axis": "entry_style",
+      "value": "stacked",
+      "cases": 24,
+      "overall": {
+        "score": 0.24704683380425954,
+        "n": 808
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 24
+        },
+        "sectionKinds": {
+          "score": 0.5672434047434046,
+          "n": 24
+        },
+        "experience.count": {
+          "score": 0.20833333333333334,
+          "n": 24
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 72
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 72
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 72
+        },
+        "experience.bulletCount": {
+          "score": 0.2361111111111111,
+          "n": 72
+        },
+        "education.institution": {
+          "score": 0.1724137931034483,
+          "n": 29
+        }
+      }
+    },
+    {
+      "axis": "heading_rule",
+      "value": "drawn",
+      "cases": 12,
+      "overall": {
+        "score": 0.6998774509803922,
+        "n": 408
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.7125,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0.75,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0.5588235294117647,
+          "n": 34
+        },
+        "experience.organization": {
+          "score": 0.5588235294117647,
+          "n": 34
+        },
+        "experience.start": {
+          "score": 0.5588235294117647,
+          "n": 34
+        },
+        "experience.bulletCount": {
+          "score": 0.7058823529411765,
+          "n": 34
+        },
+        "education.institution": {
+          "score": 0.6470588235294118,
+          "n": 17
+        }
+      }
+    },
+    {
+      "axis": "heading_rule",
+      "value": "none",
+      "cases": 36,
+      "overall": {
+        "score": 0.37582535839194436,
+        "n": 1239
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 36
+        },
+        "sectionKinds": {
+          "score": 0.49021164021164015,
+          "n": 36
+        },
+        "experience.count": {
+          "score": 0.3055555555555556,
+          "n": 36
+        },
+        "experience.title": {
+          "score": 0.09174311926605505,
+          "n": 109
+        },
+        "experience.organization": {
+          "score": 0.08256880733944955,
+          "n": 109
+        },
+        "experience.start": {
+          "score": 0.09174311926605505,
+          "n": 109
+        },
+        "experience.bulletCount": {
+          "score": 0.3119266055045872,
+          "n": 109
+        },
+        "education.institution": {
+          "score": 0.38636363636363635,
+          "n": 44
+        }
+      }
+    },
+    {
+      "axis": "heading_rule",
+      "value": "text",
+      "cases": 12,
+      "overall": {
+        "score": 0.17707858616949523,
+        "n": 407
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.6725820475820475,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.bulletCount": {
+          "score": 0,
+          "n": 37
+        },
+        "education.institution": {
+          "score": 0,
+          "n": 15
+        }
+      }
+    },
+    {
+      "axis": "heading_style",
+      "value": "bold_caps",
+      "cases": 12,
+      "overall": {
+        "score": 0.6998774509803922,
+        "n": 408
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.7125,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0.75,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0.5588235294117647,
+          "n": 34
+        },
+        "experience.organization": {
+          "score": 0.5588235294117647,
+          "n": 34
+        },
+        "experience.start": {
+          "score": 0.5588235294117647,
+          "n": 34
+        },
+        "experience.bulletCount": {
+          "score": 0.7058823529411765,
+          "n": 34
+        },
+        "education.institution": {
+          "score": 0.6470588235294118,
+          "n": 17
+        }
+      }
+    },
+    {
+      "axis": "heading_style",
+      "value": "larger_plain",
+      "cases": 12,
+      "overall": {
+        "score": 0.3180619878874243,
+        "n": 401
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.4619047619047619,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0.4166666666666667,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 35
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 35
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 35
+        },
+        "experience.bulletCount": {
+          "score": 0.4857142857142857,
+          "n": 35
+        },
+        "education.institution": {
+          "score": 0.35714285714285715,
+          "n": 14
+        }
+      }
+    },
+    {
+      "axis": "heading_style",
+      "value": "letter_spaced",
+      "cases": 12,
+      "overall": {
+        "score": 0.17707858616949523,
+        "n": 407
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.6725820475820475,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.bulletCount": {
+          "score": 0,
+          "n": 37
+        },
+        "education.institution": {
+          "score": 0,
+          "n": 15
+        }
+      }
+    },
+    {
+      "axis": "heading_style",
+      "value": "plain_bold",
+      "cases": 12,
+      "overall": {
+        "score": 0.4736830528978335,
+        "n": 433
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.5087301587301588,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0.5,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0.2702702702702703,
+          "n": 37
+        },
+        "experience.organization": {
+          "score": 0.24324324324324326,
+          "n": 37
+        },
+        "experience.start": {
+          "score": 0.2702702702702703,
+          "n": 37
+        },
+        "experience.bulletCount": {
+          "score": 0.4594594594594595,
+          "n": 37
+        },
+        "education.institution": {
+          "score": 0.375,
+          "n": 16
+        }
+      }
+    },
+    {
+      "axis": "heading_style",
+      "value": "small_caps",
+      "cases": 12,
+      "overall": {
+        "score": 0.32839506172839505,
+        "n": 405
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 12
+        },
+        "sectionKinds": {
+          "score": 0.5,
+          "n": 12
+        },
+        "experience.count": {
+          "score": 0,
+          "n": 12
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 37
+        },
+        "experience.bulletCount": {
+          "score": 0,
+          "n": 37
+        },
+        "education.institution": {
+          "score": 0.42857142857142855,
+          "n": 14
+        }
+      }
+    },
+    {
+      "axis": "heading_synonyms",
+      "value": "in_vocab",
+      "cases": 28,
+      "overall": {
+        "score": 0.5849243564132689,
+        "n": 947
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 28
+        },
+        "sectionKinds": {
+          "score": 0.9258344829773402,
+          "n": 28
+        },
+        "experience.count": {
+          "score": 0.5,
+          "n": 28
+        },
+        "experience.title": {
+          "score": 0.26582278481012656,
+          "n": 79
+        },
+        "experience.organization": {
+          "score": 0.25316455696202533,
+          "n": 79
+        },
+        "experience.start": {
+          "score": 0.26582278481012656,
+          "n": 79
+        },
+        "experience.bulletCount": {
+          "score": 0.5063291139240507,
+          "n": 79
+        },
+        "education.institution": {
+          "score": 0.6666666666666666,
+          "n": 36
+        }
+      }
+    },
+    {
+      "axis": "heading_synonyms",
+      "value": "mixed",
+      "cases": 13,
+      "overall": {
+        "score": 0.40675513324595897,
+        "n": 436
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 13
+        },
+        "sectionKinds": {
+          "score": 0.6419413919413919,
+          "n": 13
+        },
+        "experience.count": {
+          "score": 0.46153846153846156,
+          "n": 13
+        },
+        "experience.title": {
+          "score": 0.20512820512820512,
+          "n": 39
+        },
+        "experience.organization": {
+          "score": 0.20512820512820512,
+          "n": 39
+        },
+        "experience.start": {
+          "score": 0.20512820512820512,
+          "n": 39
+        },
+        "experience.bulletCount": {
+          "score": 0.46153846153846156,
+          "n": 39
+        },
+        "education.institution": {
+          "score": 0.2857142857142857,
+          "n": 14
+        }
+      }
+    },
+    {
+      "axis": "heading_synonyms",
+      "value": "out_vocab",
+      "cases": 19,
+      "overall": {
+        "score": 0.13710879284649777,
+        "n": 671
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 19
+        },
+        "sectionKinds": {
+          "score": 0,
+          "n": 19
+        },
+        "experience.count": {
+          "score": 0,
+          "n": 19
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 62
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 62
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 62
+        },
+        "experience.bulletCount": {
+          "score": 0,
+          "n": 62
+        },
+        "education.institution": {
+          "score": 0,
+          "n": 26
+        }
+      }
+    },
+    {
+      "axis": "icons",
+      "value": "no",
+      "cases": 38,
+      "overall": {
+        "score": 0.40179167162126106,
+        "n": 1291
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 38
+        },
+        "sectionKinds": {
+          "score": 0.5977117911328439,
+          "n": 38
+        },
+        "experience.count": {
+          "score": 0.34210526315789475,
+          "n": 38
+        },
+        "experience.title": {
+          "score": 0.13274336283185842,
+          "n": 113
+        },
+        "experience.organization": {
+          "score": 0.12389380530973451,
+          "n": 113
+        },
+        "experience.start": {
+          "score": 0.13274336283185842,
+          "n": 113
+        },
+        "experience.bulletCount": {
+          "score": 0.3274336283185841,
+          "n": 113
+        },
+        "education.institution": {
+          "score": 0.375,
+          "n": 48
+        }
+      }
+    },
+    {
+      "axis": "icons",
+      "value": "yes",
+      "cases": 22,
+      "overall": {
+        "score": 0.39915538080675694,
+        "n": 763
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 22
+        },
+        "sectionKinds": {
+          "score": 0.5252525252525252,
+          "n": 22
+        },
+        "experience.count": {
+          "score": 0.3181818181818182,
+          "n": 22
+        },
+        "experience.title": {
+          "score": 0.208955223880597,
+          "n": 67
+        },
+        "experience.organization": {
+          "score": 0.208955223880597,
+          "n": 67
+        },
+        "experience.start": {
+          "score": 0.208955223880597,
+          "n": 67
+        },
+        "experience.bulletCount": {
+          "score": 0.31343283582089554,
+          "n": 67
+        },
+        "education.institution": {
+          "score": 0.35714285714285715,
+          "n": 28
+        }
+      }
+    },
+    {
+      "axis": "name_placement",
+      "value": "top_centred",
+      "cases": 24,
+      "overall": {
+        "score": 0.24704683380425954,
+        "n": 808
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 24
+        },
+        "sectionKinds": {
+          "score": 0.5672434047434046,
+          "n": 24
+        },
+        "experience.count": {
+          "score": 0.20833333333333334,
+          "n": 24
+        },
+        "experience.title": {
+          "score": 0,
+          "n": 72
+        },
+        "experience.organization": {
+          "score": 0,
+          "n": 72
+        },
+        "experience.start": {
+          "score": 0,
+          "n": 72
+        },
+        "experience.bulletCount": {
+          "score": 0.2361111111111111,
+          "n": 72
+        },
+        "education.institution": {
+          "score": 0.1724137931034483,
+          "n": 29
+        }
+      }
+    },
+    {
+      "axis": "name_placement",
+      "value": "top_left",
+      "cases": 36,
+      "overall": {
+        "score": 0.5005254910953144,
+        "n": 1246
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 36
+        },
+        "sectionKinds": {
+          "score": 0.5737433862433864,
+          "n": 36
+        },
+        "experience.count": {
+          "score": 0.4166666666666667,
+          "n": 36
+        },
+        "experience.title": {
+          "score": 0.26851851851851855,
+          "n": 108
+        },
+        "experience.organization": {
+          "score": 0.25925925925925924,
+          "n": 108
+        },
+        "experience.start": {
+          "score": 0.26851851851851855,
+          "n": 108
+        },
+        "experience.bulletCount": {
+          "score": 0.37962962962962965,
+          "n": 108
+        },
+        "education.institution": {
+          "score": 0.48936170212765956,
+          "n": 47
+        }
+      }
+    },
+    {
+      "axis": "pages",
+      "value": "1",
+      "cases": 49,
+      "overall": {
+        "score": 0.39235134078884076,
+        "n": 1632
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 49
+        },
+        "sectionKinds": {
+          "score": 0.5370895544364933,
+          "n": 49
+        },
+        "experience.count": {
+          "score": 0.30612244897959184,
+          "n": 49
+        },
+        "experience.title": {
+          "score": 0.13986013986013987,
+          "n": 143
+        },
+        "experience.organization": {
+          "score": 0.13286713286713286,
+          "n": 143
+        },
+        "experience.start": {
+          "score": 0.13986013986013987,
+          "n": 143
+        },
+        "experience.bulletCount": {
+          "score": 0.2867132867132867,
+          "n": 143
+        },
+        "education.institution": {
+          "score": 0.36065573770491804,
+          "n": 61
+        }
+      }
+    },
+    {
+      "axis": "pages",
+      "value": "2",
+      "cases": 11,
+      "overall": {
+        "score": 0.43353368590335417,
+        "n": 422
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 11
+        },
+        "sectionKinds": {
+          "score": 0.7228377682923137,
+          "n": 11
+        },
+        "experience.count": {
+          "score": 0.45454545454545453,
+          "n": 11
+        },
+        "experience.title": {
+          "score": 0.24324324324324326,
+          "n": 37
+        },
+        "experience.organization": {
+          "score": 0.24324324324324326,
+          "n": 37
+        },
+        "experience.start": {
+          "score": 0.24324324324324326,
+          "n": 37
+        },
+        "experience.bulletCount": {
+          "score": 0.4594594594594595,
+          "n": 37
+        },
+        "education.institution": {
+          "score": 0.4,
+          "n": 15
+        }
+      }
+    },
+    {
+      "axis": "present_word",
+      "value": "Current",
+      "cases": 24,
+      "overall": {
+        "score": 0.37589443400764155,
+        "n": 795
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 24
+        },
+        "sectionKinds": {
+          "score": 0.5765031265031265,
+          "n": 24
+        },
+        "experience.count": {
+          "score": 0.3333333333333333,
+          "n": 24
+        },
+        "experience.title": {
+          "score": 0.08333333333333333,
+          "n": 72
+        },
+        "experience.organization": {
+          "score": 0.06944444444444445,
+          "n": 72
+        },
+        "experience.start": {
+          "score": 0.08333333333333333,
+          "n": 72
+        },
+        "experience.bulletCount": {
+          "score": 0.3194444444444444,
+          "n": 72
+        },
+        "education.institution": {
+          "score": 0.37037037037037035,
+          "n": 27
+        }
+      }
+    },
+    {
+      "axis": "present_word",
+      "value": "Ongoing",
+      "cases": 11,
+      "overall": {
+        "score": 0.40530716103235187,
+        "n": 393
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 11
+        },
+        "sectionKinds": {
+          "score": 0.3896103896103896,
+          "n": 11
+        },
+        "experience.count": {
+          "score": 0.36363636363636365,
+          "n": 11
+        },
+        "experience.title": {
+          "score": 0.24242424242424243,
+          "n": 33
+        },
+        "experience.organization": {
+          "score": 0.24242424242424243,
+          "n": 33
+        },
+        "experience.start": {
+          "score": 0.24242424242424243,
+          "n": 33
+        },
+        "experience.bulletCount": {
+          "score": 0.36363636363636365,
+          "n": 33
+        },
+        "education.institution": {
+          "score": 0.4,
+          "n": 15
+        }
+      }
+    },
+    {
+      "axis": "present_word",
+      "value": "Present",
+      "cases": 25,
+      "overall": {
+        "score": 0.4216475915667603,
+        "n": 866
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 25
+        },
+        "sectionKinds": {
+          "score": 0.6458725718725717,
+          "n": 25
+        },
+        "experience.count": {
+          "score": 0.32,
+          "n": 25
+        },
+        "experience.title": {
+          "score": 0.2,
+          "n": 75
+        },
+        "experience.organization": {
+          "score": 0.2,
+          "n": 75
+        },
+        "experience.start": {
+          "score": 0.2,
+          "n": 75
+        },
+        "experience.bulletCount": {
+          "score": 0.30666666666666664,
+          "n": 75
+        },
+        "education.institution": {
+          "score": 0.35294117647058826,
+          "n": 34
+        }
+      }
+    },
+    {
+      "axis": "section_order",
+      "value": "shuffled",
+      "cases": 28,
+      "overall": {
+        "score": 0.45378004803970473,
+        "n": 932
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 28
+        },
+        "sectionKinds": {
+          "score": 0.6758215990358848,
+          "n": 28
+        },
+        "experience.count": {
+          "score": 0.42857142857142855,
+          "n": 28
+        },
+        "experience.title": {
+          "score": 0.21951219512195122,
+          "n": 82
+        },
+        "experience.organization": {
+          "score": 0.21951219512195122,
+          "n": 82
+        },
+        "experience.start": {
+          "score": 0.21951219512195122,
+          "n": 82
+        },
+        "experience.bulletCount": {
+          "score": 0.4634146341463415,
+          "n": 82
+        },
+        "education.institution": {
+          "score": 0.3939393939393939,
+          "n": 33
+        }
+      }
+    },
+    {
+      "axis": "section_order",
+      "value": "standard",
+      "cases": 32,
+      "overall": {
+        "score": 0.3568142592206764,
+        "n": 1122
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 32
+        },
+        "sectionKinds": {
+          "score": 0.47954996392496385,
+          "n": 32
+        },
+        "experience.count": {
+          "score": 0.25,
+          "n": 32
+        },
+        "experience.title": {
+          "score": 0.11224489795918367,
+          "n": 98
+        },
+        "experience.organization": {
+          "score": 0.10204081632653061,
+          "n": 98
+        },
+        "experience.start": {
+          "score": 0.11224489795918367,
+          "n": 98
+        },
+        "experience.bulletCount": {
+          "score": 0.20408163265306123,
+          "n": 98
+        },
+        "education.institution": {
+          "score": 0.3488372093023256,
+          "n": 43
+        }
+      }
+    },
+    {
+      "axis": "sections_missing",
+      "value": "many",
+      "cases": 8,
+      "overall": {
+        "score": 0.4217416050085373,
+        "n": 251
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 8
+        },
+        "sectionKinds": {
+          "score": 0.48214285714285715,
+          "n": 8
+        },
+        "experience.count": {
+          "score": 0.375,
+          "n": 8
+        },
+        "experience.title": {
+          "score": 0.2,
+          "n": 25
+        },
+        "experience.organization": {
+          "score": 0.2,
+          "n": 25
+        },
+        "experience.start": {
+          "score": 0.2,
+          "n": 25
+        },
+        "experience.bulletCount": {
+          "score": 0.32,
+          "n": 25
+        },
+        "education.institution": {
+          "score": 0.3333333333333333,
+          "n": 9
+        }
+      }
+    },
+    {
+      "axis": "sections_missing",
+      "value": "none",
+      "cases": 14,
+      "overall": {
+        "score": 0.4705254640165883,
+        "n": 507
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 14
+        },
+        "sectionKinds": {
+          "score": 0.6826007326007327,
+          "n": 14
+        },
+        "experience.count": {
+          "score": 0.42857142857142855,
+          "n": 14
+        },
+        "experience.title": {
+          "score": 0.18421052631578946,
+          "n": 38
+        },
+        "experience.organization": {
+          "score": 0.18421052631578946,
+          "n": 38
+        },
+        "experience.start": {
+          "score": 0.18421052631578946,
+          "n": 38
+        },
+        "experience.bulletCount": {
+          "score": 0.4473684210526316,
+          "n": 38
+        },
+        "education.institution": {
+          "score": 0.5,
+          "n": 22
+        }
+      }
+    },
+    {
+      "axis": "sections_missing",
+      "value": "some",
+      "cases": 38,
+      "overall": {
+        "score": 0.36948692168599584,
+        "n": 1296
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 38
+        },
+        "sectionKinds": {
+          "score": 0.5488171185539606,
+          "n": 38
+        },
+        "experience.count": {
+          "score": 0.2894736842105263,
+          "n": 38
+        },
+        "experience.title": {
+          "score": 0.1452991452991453,
+          "n": 117
+        },
+        "experience.organization": {
+          "score": 0.13675213675213677,
+          "n": 117
+        },
+        "experience.start": {
+          "score": 0.1452991452991453,
+          "n": 117
+        },
+        "experience.bulletCount": {
+          "score": 0.28205128205128205,
+          "n": 117
+        },
+        "education.institution": {
+          "score": 0.3111111111111111,
+          "n": 45
+        }
+      }
+    },
+    {
+      "axis": "skills_layout",
+      "value": "labelled",
+      "cases": 33,
+      "overall": {
+        "score": 0.41760263195775565,
+        "n": 1132
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 33
+        },
+        "sectionKinds": {
+          "score": 0.5977630113993752,
+          "n": 33
+        },
+        "experience.count": {
+          "score": 0.36363636363636365,
+          "n": 33
+        },
+        "experience.title": {
+          "score": 0.18627450980392157,
+          "n": 102
+        },
+        "experience.organization": {
+          "score": 0.17647058823529413,
+          "n": 102
+        },
+        "experience.start": {
+          "score": 0.18627450980392157,
+          "n": 102
+        },
+        "experience.bulletCount": {
+          "score": 0.3431372549019608,
+          "n": 102
+        },
+        "education.institution": {
+          "score": 0.34146341463414637,
+          "n": 41
+        }
+      }
+    },
+    {
+      "axis": "skills_layout",
+      "value": "plain",
+      "cases": 27,
+      "overall": {
+        "score": 0.3801978570959048,
+        "n": 922
+      },
+      "metrics": {
+        "name": {
+          "score": 1,
+          "n": 27
+        },
+        "sectionKinds": {
+          "score": 0.5386083052749719,
+          "n": 27
+        },
+        "experience.count": {
+          "score": 0.2962962962962963,
+          "n": 27
+        },
+        "experience.title": {
+          "score": 0.1282051282051282,
+          "n": 78
+        },
+        "experience.organization": {
+          "score": 0.1282051282051282,
+          "n": 78
+        },
+        "experience.start": {
+          "score": 0.1282051282051282,
+          "n": 78
+        },
+        "experience.bulletCount": {
+          "score": 0.2948717948717949,
+          "n": 78
+        },
+        "education.institution": {
+          "score": 0.4,
+          "n": 35
+        }
+      }
+    }
+  ],
   "cases": [
     {
       "id": "aligned",
