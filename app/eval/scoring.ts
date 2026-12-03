@@ -53,6 +53,9 @@ export interface Meta {
   redistributable: boolean;
   notes?: string;
   draft?: boolean;
+  /** Generated cases only (tools/gen_resumes.py). */
+  family?: string;
+  axes?: Record<string, string>;
 }
 
 // Allowed keys, typed against the interfaces above so a new field cannot be forgotten here.
@@ -85,6 +88,8 @@ const META_KEYS = keys<Meta>({
   redistributable: 1,
   notes: 1,
   draft: 1,
+  family: 1,
+  axes: 1,
 });
 
 const isObject = (v: unknown): v is Record<string, unknown> =>

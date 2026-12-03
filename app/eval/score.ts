@@ -12,10 +12,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PARSER_VERSION } from "../src/core/models";
+import { type AxisRow, axisBreakdown, axisTable } from "./axes";
 import {
   CORPUS_DIR,
   type EvaluatedCase,
   evaluateCase,
+  GENERATED_DIR,
   LOCAL_DIR,
   type LoadedCase,
   loadCases,
@@ -35,11 +37,18 @@ const COLUMNS = [
   { key: "corpus.test", root: "corpus", split: "test" },
   { key: "local.dev", root: "local", split: "dev" },
   { key: "local.test", root: "local", split: "test" },
+  { key: "gen.dev", root: "generated", split: "dev" },
+  { key: "gen.test", root: "generated", split: "test" },
 ] as const;
+
+/** Terminal/result label of a root: generated cases are reported as "gen". */
+const label = (root: Root): string => (root === "generated" ? "gen" : root);
 
 export interface EvalDirs {
   corpus: string;
   local: string;
+  /** eval/generated (tools/gen_resumes.py); optional, absent in a fresh clone. */
+  generated?: string;
   private: string;
   results: string;
 }
@@ -57,20 +66,24 @@ async function devOnlySummary(cases: LoadedCase[]): Promise<string[]> {
   const evaluated: EvaluatedCase[] = [];
   for (const c of cases.filter((x) => x.meta.split === "dev"))
     evaluated.push(await evaluateCase(c));
-  for (const root of ["corpus", "local", "private"] as const) {
+  for (const root of ["corpus", "local", "generated", "private"] as const) {
     const group = evaluated.filter((c) => c.root === root);
     if (!group.length) continue;
     const metrics = aggregate(group.map((c) => c.score));
     const below = Object.entries(metrics).filter(([, m]) => m.score < 1);
     out.push(
-      `${root}.dev: ${group.length} cases, ${Object.keys(metrics).length} metrics, ${below.length} below 1.0`,
+      `${label(root)}.dev: ${group.length} cases, ${Object.keys(metrics).length} metrics, ${below.length} below 1.0`,
     );
     for (const [k, m] of below) out.push(`  ${k}: ${fmt(m)}`);
   }
-  for (const c of evaluated) {
+  // Generated cases are not listed per line (60+ cases); their view is the per-axis breakdown.
+  for (const c of evaluated.filter((x) => x.root !== "generated")) {
     const f = failures(c.score);
     if (f.length || c.error) out.push(`fail ${c.root}/${c.id}: ${c.error ?? f.join(", ")}`);
   }
+  const axes = axisBreakdown(evaluated.filter((c) => c.root === "generated"));
+  if (axes.length)
+    out.push("", "gen.dev per-axis breakdown (score (n observations)):", ...axisTable(axes), "");
   out.push("dev only: test cases not scored, nothing written to eval/results/");
   return out;
 }
@@ -80,6 +93,7 @@ export async function runEval(dirs: EvalDirs, opts: { devOnly?: boolean } = {}):
   const loaded = [
     await loadCases(dirs.corpus, "corpus"),
     await loadCases(dirs.local, "local"),
+    await loadCases(dirs.generated ?? "", "generated"),
     await loadCases(dirs.private, "private"),
   ];
   const skipped = loaded.flatMap((l) => l.skipped);
@@ -91,10 +105,17 @@ export async function runEval(dirs: EvalDirs, opts: { devOnly?: boolean } = {}):
   const privateCases = evaluated.filter((c) => c.root === "private");
   const inColumn = (root: Root, split: string) =>
     publicCases.filter((c) => c.root === root && c.split === split);
-  const cols = COLUMNS.map((col) => {
+  const cols = COLUMNS.filter(
+    (col) => col.root !== "generated" || publicCases.some((c) => c.root === "generated"),
+  ).map((col) => {
     const cases = inColumn(col.root, col.split);
     return { ...col, cases, metrics: aggregate(cases.map((c) => c.score)) };
   });
+  // Generated cases are reported in aggregate only: no per-case lines, and no test-split detail.
+  const listed = publicCases.filter((c) => c.root !== "generated");
+  const genAxes: AxisRow[] = axisBreakdown(
+    publicCases.filter((c) => c.root === "generated" && c.split === "dev"),
+  );
   const metricNames = [...new Set(cols.flatMap((c) => Object.keys(c.metrics)))];
   const publicSkipped = skipped.filter((s) => s.root !== "private");
 
@@ -104,7 +125,8 @@ export async function runEval(dirs: EvalDirs, opts: { devOnly?: boolean } = {}):
     groups: Object.fromEntries(
       cols.map((c) => [c.key, { cases: c.cases.length, metrics: c.metrics }]),
     ),
-    cases: publicCases.map((c) => ({
+    genDevAxes: genAxes,
+    cases: listed.map((c) => ({
       id: c.id,
       root: c.root,
       split: c.split,
@@ -142,7 +164,7 @@ export async function runEval(dirs: EvalDirs, opts: { devOnly?: boolean } = {}):
     "## Failures per case (field names only)",
     "",
   ];
-  for (const c of publicCases) {
+  for (const c of listed) {
     const f = failures(c.score);
     const counts = c.score.countErrors.map(
       (e) => `${e.section} count gold ${e.gold}, got ${e.predicted}`,
@@ -157,6 +179,18 @@ export async function runEval(dirs: EvalDirs, opts: { devOnly?: boolean } = {}):
     );
     md.push(
       `  - warnings: ${c.warnings.length ? c.warnings.map((w) => `\`${w}\``).join(", ") : "none"}`,
+    );
+  }
+  if (genAxes.length) {
+    md.push(
+      "",
+      "## gen.dev per-axis breakdown",
+      "",
+      "Generated dev cases only (tools/gen_resumes.py). Each cell is the mean score (n scored",
+      "observations) over the cases with that axis value. `gen.test` is reported only in the",
+      "table above, never broken down.",
+      "",
+      ...axisTable(genAxes),
     );
   }
   if (publicSkipped.length) {
@@ -189,7 +223,7 @@ export async function runEval(dirs: EvalDirs, opts: { devOnly?: boolean } = {}):
     privateCases.filter((c) => c.split === "test"),
   );
   // Case ids and failing field names only, never content.
-  for (const c of evaluated) {
+  for (const c of evaluated.filter((x) => x.root !== "generated")) {
     const f = failures(c.score);
     if (f.length || c.error) {
       out.push(`fail ${c.root}/${c.id} (${c.split}): ${c.error ?? f.join(", ")}`);
@@ -209,7 +243,13 @@ export async function runEval(dirs: EvalDirs, opts: { devOnly?: boolean } = {}):
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   console.log = (...args: unknown[]) => console.error(...args);
   const out = await runEval(
-    { corpus: CORPUS_DIR, local: LOCAL_DIR, private: PRIVATE_DIR, results: RESULTS_DIR },
+    {
+      corpus: CORPUS_DIR,
+      local: LOCAL_DIR,
+      generated: GENERATED_DIR,
+      private: PRIVATE_DIR,
+      results: RESULTS_DIR,
+    },
     { devOnly: process.argv.includes("--dev-only") },
   );
   process.stdout.write(`${out.join("\n")}\n`);

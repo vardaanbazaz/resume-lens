@@ -14,11 +14,12 @@ import { type CaseScore, type Gold, type Meta, scoreCase, validateCase } from ".
 export const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 export const CORPUS_DIR = join(REPO_ROOT, "eval", "corpus");
 export const LOCAL_DIR = join(REPO_ROOT, "eval", "local-only");
+export const GENERATED_DIR = join(REPO_ROOT, "eval", "generated");
 export const PRIVATE_DIR = join(REPO_ROOT, "eval", "private");
 export const RESULTS_DIR = join(REPO_ROOT, "eval", "results");
 
 /** Which corpus root a case came from. Only "private" cases hold real people's data. */
-export type Root = "corpus" | "local" | "private";
+export type Root = "corpus" | "local" | "private" | "generated";
 
 export interface LoadedCase {
   dir: string;
@@ -40,6 +41,8 @@ export interface EvaluatedCase {
   split: Meta["split"];
   root: Root;
   score: CaseScore;
+  /** Generated cases only: structural and per-case axes from meta.json. */
+  axes?: Record<string, string> | undefined;
   warnings: WarningCode[];
   /** ParseError code when the PDF could not be parsed; every scored field then fails. */
   error: string | null;
@@ -123,6 +126,7 @@ export async function evaluateCase(c: LoadedCase): Promise<EvaluatedCase> {
     split: c.meta.split,
     root: c.root,
     score: scoreCase(c.gold, doc ?? EMPTY),
+    axes: c.meta.axes,
     warnings: doc ? doc.warnings.map((w) => w.code) : [],
     error,
   };

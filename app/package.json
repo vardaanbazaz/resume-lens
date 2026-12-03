@@ -13,7 +13,8 @@
     "test": "vitest run --no-file-parallelism",
     "parse": "tsx scripts/parse.ts",
     "eval": "tsx eval/score.ts",
-    "eval:init": "tsx eval/init.ts"
+    "eval:init": "tsx eval/init.ts",
+    "eval:gen": "uv run --project ../reference/python python ../tools/gen_resumes.py --seed 1 --per-family 12 --out ../eval/generated"
   },
   "dependencies": {
     "pdfjs-dist": "^6.5.438",
