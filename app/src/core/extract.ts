@@ -16,9 +16,12 @@ import {
   type Fragment,
   isBoldFontName,
   isBulletFontName,
+  isEmojiFontName,
+  isEmojiWord,
   isIconFontName,
   isItalicFontName,
   round2,
+  splitEmoji,
   splitItem,
   stripSubsetPrefix,
   wordsFromRow,
@@ -72,7 +75,7 @@ function fontInfo(page: PdfPage, id: string): FontInfo {
     name,
     bold: isBoldFontName(name) || raw?.bold === true || raw?.black === true,
     italic: isItalicFontName(name) || raw?.italic === true,
-    iconFont: isIconFontName(name),
+    iconFont: isIconFontName(name) || isEmojiFontName(name),
     bulletFont: isBulletFontName(name),
   };
 }
@@ -189,8 +192,9 @@ export async function extractPage(
     pendingSpace = false;
   }
 
-  const words: Word[] = [];
-  for (const row of clusterRows(fragments)) words.push(...wordsFromRow(row));
+  const rowWords: Word[] = [];
+  for (const row of clusterRows(fragments)) rowWords.push(...wordsFromRow(row));
+  const words = splitEmoji(rowWords);
   for (const w of words) {
     w.x0 = round2(w.x0);
     w.x1 = round2(w.x1);
@@ -208,9 +212,11 @@ export async function extractPage(
   const links = linkAnnotations(annotations, [vx0, vy0, vx1, vy1], lines, number);
 
   let iconGlyphs = 0;
+  let emojiGlyphs = 0;
   const iconFonts = new Set<string>();
   for (const w of words) {
-    if (w.iconFont) {
+    if (isEmojiWord(w)) emojiGlyphs += Array.from(w.text).length;
+    else if (w.iconFont) {
       iconGlyphs += Array.from(w.text).length;
       iconFonts.add(w.fontName);
     }
@@ -229,6 +235,7 @@ export async function extractPage(
     linePitch: linePitch(lines),
     imageCount: imageCount(opList.fnArray, ops),
     iconFont: { glyphCount: iconGlyphs, fontNames: [...iconFonts].sort() },
+    emojiGlyphCount: emojiGlyphs,
   };
   page.cleanup();
   return { number, width, height, words, lines, links, layout };

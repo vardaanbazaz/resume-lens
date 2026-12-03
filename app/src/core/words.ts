@@ -53,6 +53,13 @@ export function isIconFontName(fontName: string): boolean {
   return ICON_FONT_RE.test(fontName);
 }
 
+/** Emoji fonts (Noto Color Emoji, Segoe UI Emoji, Apple Color Emoji). */
+export const EMOJI_FONT_RE = /emoji/i;
+
+export function isEmojiFontName(fontName: string): boolean {
+  return EMOJI_FONT_RE.test(fontName);
+}
+
 export function isBulletFontName(fontName: string): boolean {
   return !isIconFontName(fontName) && BULLET_FONT_RE.test(fontName);
 }
@@ -207,4 +214,59 @@ export function wordsFromRow(row: Fragment[]): Word[] {
   }
   if (current.length) words.push(toWord(current));
   return words;
+}
+
+/**
+ * One emoji: an emoji-presentation character, or a text-default one made emoji by U+FE0F,
+ * with skin-tone modifiers and ZWJ joins. Plain symbols used as bullets (✓ ➢ ► ▪) have neither
+ * emoji presentation nor U+FE0F, so they stay text.
+ */
+const EMOJI_RE =
+  /(?:\p{Emoji_Presentation}|\p{Emoji}\uFE0F)(?:\p{Emoji_Modifier}|\uFE0F|\u200D(?:\p{Emoji_Presentation}|\p{Emoji}\uFE0F?))*/gu;
+
+/** A word that is an emoji glyph rather than a glyph from an icon font. */
+export function isEmojiWord(w: Word): boolean {
+  return w.iconFont && (isEmojiFontName(w.fontName) || !isIconFontName(w.fontName));
+}
+
+/**
+ * Emoji in ordinary text become words of their own, flagged as icon glyphs, so Line.text leaves
+ * them out and Line.rawText keeps them. Glyph positions inside a word are estimated in
+ * proportion to character count, like everywhere else in this file.
+ */
+export function splitEmoji(words: Word[]): Word[] {
+  const out: Word[] = [];
+  for (const w of words) {
+    if (w.iconFont || !/\p{Emoji}/u.test(w.text)) {
+      out.push(w);
+      continue;
+    }
+    const chars = Array.from(w.text);
+    const charWidth = (w.x1 - w.x0) / chars.length;
+    // Code-point offsets of each emoji cluster inside the word.
+    const pieces: Array<{ from: number; to: number; emoji: boolean }> = [];
+    let cursor = 0;
+    for (const m of w.text.matchAll(EMOJI_RE)) {
+      const from = Array.from(w.text.slice(0, m.index)).length;
+      const to = from + Array.from(m[0]).length;
+      if (from > cursor) pieces.push({ from: cursor, to: from, emoji: false });
+      pieces.push({ from, to, emoji: true });
+      cursor = to;
+    }
+    if (pieces.length === 0) {
+      out.push(w);
+      continue;
+    }
+    if (cursor < chars.length) pieces.push({ from: cursor, to: chars.length, emoji: false });
+    for (const p of pieces) {
+      out.push({
+        ...w,
+        text: chars.slice(p.from, p.to).join(""),
+        x0: round2(w.x0 + p.from * charWidth),
+        x1: round2(w.x0 + p.to * charWidth),
+        iconFont: p.emoji,
+      });
+    }
+  }
+  return out;
 }

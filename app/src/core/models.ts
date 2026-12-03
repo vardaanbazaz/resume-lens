@@ -5,7 +5,7 @@
  * Coordinates are PDF points with the origin at the top-left of the page; `top` grows downward.
  */
 
-export const PARSER_VERSION = "0.3.0-2b";
+export const PARSER_VERSION = "0.4.0-4";
 
 export interface Word {
   text: string;
@@ -99,6 +99,8 @@ export interface PageLayout {
   linePitch: number | null;
   imageCount: number;
   iconFont: IconFontUsage;
+  /** Number of emoji glyphs (characters) on the page. */
+  emojiGlyphCount: number;
 }
 
 export type SectionKind =
@@ -134,6 +136,7 @@ export type WarningCode =
   | "no_text"
   | "no_headings"
   | "icon_font_glyphs"
+  | "emoji_glyphs"
   | "missing_spaces_suspected"
   | "no_name"
   | "no_contact"

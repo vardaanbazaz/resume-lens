@@ -29,6 +29,7 @@ const WARNING_MESSAGES: Record<WarningCode, string> = {
   no_headings: "No section headings were recognised.",
   icon_font_glyphs:
     "Glyphs from an icon font were found; they are excluded from the text but an ATS may read them as stray characters.",
+  emoji_glyphs: "Emoji were found; an ATS may read them as stray characters.",
   missing_spaces_suspected:
     "Many very long words were found; spaces between words may be missing from the PDF.",
   no_name: "No name was found at the top of the first page.",
@@ -72,6 +73,7 @@ export function buildWarnings(
     out.push(warning("no_headings"));
   }
   if (pages.some((p) => p.layout.iconFont.glyphCount > 0)) out.push(warning("icon_font_glyphs"));
+  if (pages.some((p) => p.layout.emojiGlyphCount > 0)) out.push(warning("emoji_glyphs"));
   if (missingSpacesSuspected(pages.flatMap((p) => p.lines))) {
     out.push(warning("missing_spaces_suspected"));
   }
